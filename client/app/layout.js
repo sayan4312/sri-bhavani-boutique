@@ -1,6 +1,7 @@
 import './globals.css';
 import './site-overrides.css';
 import { storeSettings } from './storeSettings';
+import LoginModalHost from './components/LoginModal';
 
 export const metadata = {
   title: 'Sri Bhavani Designer Boutique | Bridal Blouses & Hand Embroidery in Hyderabad',
@@ -40,5 +41,5 @@ const structuredData = {
 };
 
 export default function RootLayout({ children }) {
-  return <html lang="en"><head><link rel="preload" as="image" href="/brand/home-desktop.webp" media="(min-width: 768px)" fetchPriority="high"/><link rel="preload" as="image" href="/brand/home-mobile.webp" media="(max-width: 767px)" fetchPriority="high"/></head><body>{children}<script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} /></body></html>;
+  return <html lang="en"><head><link rel="preload" as="image" href="/brand/home-desktop.webp" media="(min-width: 768px)" fetchPriority="high"/><link rel="preload" as="image" href="/brand/home-mobile.webp" media="(max-width: 767px)" fetchPriority="high"/></head><body>{children}<LoginModalHost /><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} /></body></html>;
 }
