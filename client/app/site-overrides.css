@@ -5597,7 +5597,7 @@ button {
 }
 
 .sb-auth-shell {
-  width: min(410px, 100%);
+  width: min(860px, 100%);
   display: grid;
   gap: 28px;
   justify-items: center;
@@ -5630,9 +5630,33 @@ button {
 
 .sb-auth-card {
   width: 100%;
-  padding: 38px 34px 32px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 0;
   background: #FFFFFF;
   border: 1px solid #E0D4C6;
+  overflow: hidden;
+}
+
+.sb-auth-media {
+  position: relative;
+  background: #1C1716;
+  min-height: 100%;
+}
+
+.sb-auth-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 36%;
+  display: block;
+}
+
+.sb-auth-body {
+  padding: 44px 40px 38px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 .sb-auth-head {
@@ -5781,8 +5805,24 @@ button {
   color: #1E1918;
 }
 
-@media (max-width: 480px) {
+@media (max-width: 760px) {
+  .sb-auth-shell {
+    width: min(440px, 100%);
+  }
+
   .sb-auth-card {
-    padding: 28px 22px 24px;
+    grid-template-columns: 1fr;
+  }
+
+  .sb-auth-media {
+    height: 230px;
+  }
+
+  .sb-auth-media img {
+    object-position: center 38%;
+  }
+
+  .sb-auth-body {
+    padding: 28px 24px 26px;
   }
 }

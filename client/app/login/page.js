@@ -26,71 +26,80 @@ export default function LoginPage() {
         </Link>
 
         <section className="sb-auth-card" aria-label={mode === 'login' ? 'Sign in' : 'Create account'}>
-          <header className="sb-auth-head">
-            <h1>{mode === 'login' ? 'Welcome back' : 'Create account'}</h1>
-            <p>
-              {mode === 'login'
-                ? 'Sign in to view your wishlist and pickup orders.'
-                : 'Save your favourite designs for in-store pickup.'}
-            </p>
-          </header>
+          <div className="sb-auth-media">
+            <img
+              src="/brand/login-editorial.webp"
+              alt="Hand-embroidered maroon bridal blouse on a vintage dress form at Sri Bhavani Designer Boutique"
+            />
+          </div>
 
-          <form className="sb-auth-form" onSubmit={submit}>
-            {mode === 'register' && (
+          <div className="sb-auth-body">
+            <header className="sb-auth-head">
+              <h1>{mode === 'login' ? 'Welcome back' : 'Create account'}</h1>
+              <p>
+                {mode === 'login'
+                  ? 'Sign in to view your wishlist and pickup orders.'
+                  : 'Save your favourite designs for in-store pickup.'}
+              </p>
+            </header>
+
+            <form className="sb-auth-form" onSubmit={submit}>
+              {mode === 'register' && (
+                <label>
+                  <span>Full name</span>
+                  <input name="name" type="text" autoComplete="name" placeholder="Your name" required />
+                </label>
+              )}
+
               <label>
-                <span>Full name</span>
-                <input name="name" type="text" autoComplete="name" placeholder="Your name" required />
+                <span>Email</span>
+                <input name="email" type="email" autoComplete="email" placeholder="name@example.com" required />
               </label>
+
+              <label>
+                <span>Password</span>
+                <div className="sb-auth-password">
+                  <input
+                    name="password"
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                    placeholder="Enter password"
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(value => !value)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  >
+                    {showPassword ? 'Hide' : 'Show'}
+                  </button>
+                </div>
+              </label>
+
+              <button type="submit" className="sb-auth-submit">
+                {mode === 'login' ? 'Sign in' : 'Create account'}
+              </button>
+            </form>
+
+            {notice && (
+              <p className="sb-auth-notice" role="status">
+                {notice} <Link href="/wishlist">View wishlist →</Link>
+              </p>
             )}
 
-            <label>
-              <span>Email</span>
-              <input name="email" type="email" autoComplete="email" placeholder="name@example.com" required />
-            </label>
-
-            <label>
-              <span>Password</span>
-              <div className="sb-auth-password">
-                <input
-                  name="password"
-                  type={showPassword ? 'text' : 'password'}
-                  autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-                  placeholder="Enter password"
-                  required
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(value => !value)}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                >
-                  {showPassword ? 'Hide' : 'Show'}
-                </button>
-              </div>
-            </label>
-
-            <button type="submit" className="sb-auth-submit">
-              {mode === 'login' ? 'Sign in' : 'Create account'}
-            </button>
-          </form>
-
-          {notice && (
-            <p className="sb-auth-notice" role="status">
-              {notice} <Link href="/wishlist">View wishlist →</Link>
-            </p>
-          )}
-
-          <footer className="sb-auth-switch">
-            <span>{mode === 'login' ? 'New to Sri Bhavani?' : 'Already have an account?'}</span>
-            <button
-              type="button"
-              onClick={() => {
-                setMode(mode === 'login' ? 'register' : 'login');
-                setNotice('');
-              }}
-            >
-              {mode === 'login' ? 'Create account' : 'Sign in'}
-            </button>
-          </footer>
+            <footer className="sb-auth-switch">
+              <span>{mode === 'login' ? 'New to Sri Bhavani?' : 'Already have an account?'}</span>
+              <button
+                type="button"
+                onClick={() => {
+                  setMode(mode === 'login' ? 'register' : 'login');
+                  setNotice('');
+                }}
+              >
+                {mode === 'login' ? 'Create account' : 'Sign in'}
+              </button>
+            </footer>
+          </div>
         </section>
 
         <Link className="sb-auth-back" href="/">← Return to boutique</Link>

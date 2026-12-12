@@ -23,51 +23,60 @@ export default function AdminLoginPage() {
         </Link>
 
         <section className="sb-auth-card" aria-label="Admin sign in">
-          <header className="sb-auth-head">
-            <h1>Admin sign in</h1>
-            <p>Manage pickup orders, designs, and store details.</p>
-          </header>
+          <div className="sb-auth-media">
+            <img
+              src="/brand/login-editorial.webp"
+              alt="Hand-embroidered maroon bridal blouse on a vintage dress form at Sri Bhavani Designer Boutique"
+            />
+          </div>
 
-          <form className="sb-auth-form" onSubmit={submitCredentials}>
-            <label>
-              <span>Email</span>
-              <input type="email" autoComplete="username" placeholder="boutique@example.com" required />
-            </label>
+          <div className="sb-auth-body">
+            <header className="sb-auth-head">
+              <h1>Admin sign in</h1>
+              <p>Manage pickup orders, designs, and store details.</p>
+            </header>
 
-            <label>
-              <span>Password</span>
-              <div className="sb-auth-password">
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  autoComplete="current-password"
-                  placeholder="Enter password"
-                  required
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(value => !value)}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                >
-                  {showPassword ? 'Hide' : 'Show'}
-                </button>
-              </div>
-            </label>
+            <form className="sb-auth-form" onSubmit={submitCredentials}>
+              <label>
+                <span>Email</span>
+                <input type="email" autoComplete="username" placeholder="boutique@example.com" required />
+              </label>
 
-            <button className="sb-auth-submit" type="submit">
-              Continue to workspace
-            </button>
-          </form>
+              <label>
+                <span>Password</span>
+                <div className="sb-auth-password">
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete="current-password"
+                    placeholder="Enter password"
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(value => !value)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  >
+                    {showPassword ? 'Hide' : 'Show'}
+                  </button>
+                </div>
+              </label>
 
-          {notice && <p className="sb-auth-notice" role="status">{notice}</p>}
+              <button className="sb-auth-submit" type="submit">
+                Continue to workspace
+              </button>
+            </form>
 
-          <footer className="sb-auth-switch">
-            <button
-              type="button"
-              onClick={() => setNotice('This workspace is a local preview without live authentication.')}
-            >
-              Need help signing in?
-            </button>
-          </footer>
+            {notice && <p className="sb-auth-notice" role="status">{notice}</p>}
+
+            <footer className="sb-auth-switch">
+              <button
+                type="button"
+                onClick={() => setNotice('This workspace is a local preview without live authentication.')}
+              >
+                Need help signing in?
+              </button>
+            </footer>
+          </div>
         </section>
 
         <Link className="sb-auth-back" href="/">← Return to storefront</Link>
