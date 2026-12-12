@@ -440,7 +440,7 @@ function ProductListing({ category = 'New Arrivals', initialQuery = '' }) {
   );
 }
 
-function DesignOverview({ product }) {
+function DesignOverview({ product, isSaved, onToggleWishlist, onShare, requestUrl, isMadeToOrder, onAddToBag }) {
   const trackRef = useRef(null);
   const [activeSlide, setActiveSlide] = useState(0);
 
@@ -469,77 +469,119 @@ function DesignOverview({ product }) {
   }
 
   return (
-    <section className="design-overview" aria-label="Design details">
-      <div className="sb-gallery">
-        <div className="sb-gallery-stage">
-          <div className="sb-gallery-track" ref={trackRef} onScroll={handleScroll}>
-            {slides.map((slide, index) => (
-              <div className="sb-gallery-slide" key={`${product.slug}-slide-${index}`}>
-                {slide.src ? (
-                  <img src={slide.src} alt={slide.alt} />
-                ) : (
-                  <div className="cat-photo-empty">
-                    <span>Photo coming soon</span>
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-
-          {slides.length > 1 && (
-            <>
-              <button
-                type="button"
-                className="sb-gallery-arrow is-prev"
-                aria-label="Previous photo"
-                disabled={activeSlide === 0}
-                onClick={() => scrollToSlide(activeSlide - 1)}
-              >
-                ‹
-              </button>
-              <button
-                type="button"
-                className="sb-gallery-arrow is-next"
-                aria-label="Next photo"
-                disabled={activeSlide === slides.length - 1}
-                onClick={() => scrollToSlide(activeSlide + 1)}
-              >
-                ›
-              </button>
-              <span className="sb-gallery-counter">{activeSlide + 1} / {slides.length}</span>
-            </>
-          )}
-        </div>
-
+    <div className="pdp-media-col">
+      <div className={`pdp-gallery-grid ${slides.length > 1 ? 'has-thumbs' : ''}`}>
         {slides.length > 1 && (
-          <div className="sb-gallery-dots" role="tablist" aria-label="Design photos">
-            {slides.map((_, index) => (
+          <div className="pdp-thumbs" role="tablist" aria-label="Product thumbnails">
+            {slides.map((slide, index) => (
               <button
-                key={index}
+                key={`${product.slug}-thumb-${index}`}
                 type="button"
                 role="tab"
                 aria-selected={activeSlide === index}
-                aria-label={`Photo ${index + 1}`}
-                className={activeSlide === index ? 'is-active' : ''}
+                aria-label={`View photo ${index + 1}`}
+                className={`pdp-thumb ${activeSlide === index ? 'is-active' : ''}`}
                 onClick={() => scrollToSlide(index)}
-              />
+                onMouseEnter={() => scrollToSlide(index)}
+              >
+                {slide.src ? (
+                  <img src={slide.src} alt="" />
+                ) : (
+                  <span>{index + 1}</span>
+                )}
+              </button>
             ))}
           </div>
         )}
+
+        <div className="pdp-stage-wrap">
+          <div className="pdp-stage-actions">
+            <button
+              type="button"
+              className={`pdp-icon-btn ${isSaved ? 'is-saved' : ''}`}
+              aria-label={isSaved ? 'Remove from wishlist' : 'Add to wishlist'}
+              onClick={onToggleWishlist}
+              title={isSaved ? 'Saved in wishlist' : 'Save to wishlist'}
+            >
+              {isSaved ? '♥' : '♡'}
+            </button>
+            <button
+              type="button"
+              className="pdp-icon-btn"
+              aria-label="Share design"
+              onClick={onShare}
+              title="Share design"
+            >
+              ↗
+            </button>
+          </div>
+
+          <div className="sb-gallery-stage pdp-stage">
+            <div className="sb-gallery-track" ref={trackRef} onScroll={handleScroll}>
+              {slides.map((slide, index) => (
+                <div className="sb-gallery-slide" key={`${product.slug}-slide-${index}`}>
+                  {slide.src ? (
+                    <img src={slide.src} alt={slide.alt} />
+                  ) : (
+                    <div className="cat-photo-empty">
+                      <span>Photo coming soon</span>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            {slides.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  className="sb-gallery-arrow is-prev"
+                  aria-label="Previous photo"
+                  disabled={activeSlide === 0}
+                  onClick={() => scrollToSlide(activeSlide - 1)}
+                >
+                  ‹
+                </button>
+                <button
+                  type="button"
+                  className="sb-gallery-arrow is-next"
+                  aria-label="Next photo"
+                  disabled={activeSlide === slides.length - 1}
+                  onClick={() => scrollToSlide(activeSlide + 1)}
+                >
+                  ›
+                </button>
+                <span className="sb-gallery-counter">{activeSlide + 1} / {slides.length}</span>
+              </>
+            )}
+          </div>
+        </div>
       </div>
 
-      <p className="eyebrow dark-eyebrow">{product.category}</p>
-      <h2>{product.workType}</h2>
-      <dl>
-        <div><dt>Fabric</dt><dd>{product.fabric}</dd></div>
-        <div><dt>Color</dt><dd>{product.color}</dd></div>
-        <div><dt>Occasion</dt><dd>{product.occasion}</dd></div>
-      </dl>
-    </section>
+      <div className="pdp-cta-row">
+        {isMadeToOrder ? (
+          <Link className="pdp-cta-primary" href={requestUrl}>
+            Request this design
+          </Link>
+        ) : (
+          <button type="button" className="pdp-cta-primary" onClick={onAddToBag}>
+            Add to bag
+          </button>
+        )}
+        <a
+          className="pdp-cta-secondary"
+          href={storeSettings.instagramUrl}
+          target="_blank"
+          rel="noreferrer"
+        >
+          Chat on Instagram
+        </a>
+      </div>
+    </div>
   );
 }
 
-function ProductReviews({ slug, productName }) {
+function ProductReviews({ slug, productName, onStatsChange }) {
   const storageKey = `sb-reviews-${slug}`;
   const [reviews, setReviews] = useState([]);
   const [formOpen, setFormOpen] = useState(false);
@@ -555,6 +597,14 @@ function ProductReviews({ slug, productName }) {
       setReviews([]);
     }
   }, [storageKey]);
+
+  const avg = reviews.length
+    ? (reviews.reduce((sum, item) => sum + item.rating, 0) / reviews.length).toFixed(1)
+    : null;
+
+  useEffect(() => {
+    if (onStatsChange) onStatsChange({ count: reviews.length, avg });
+  }, [reviews.length, avg, onStatsChange]);
 
   function submitReview(event) {
     event.preventDefault();
@@ -575,15 +625,11 @@ function ProductReviews({ slug, productName }) {
     setFormOpen(false);
   }
 
-  const avg = reviews.length
-    ? (reviews.reduce((sum, item) => sum + item.rating, 0) / reviews.length).toFixed(1)
-    : null;
-
   return (
-    <section className="sb-reviews" aria-label={`Reviews for ${productName}`}>
+    <section id="pdp-reviews" className="pdp-box sb-reviews" aria-label={`Reviews for ${productName}`}>
       <div className="sb-reviews-head">
         <div>
-          <p className="eyebrow dark-eyebrow">Client Reviews</p>
+          <p className="pdp-box-title">Ratings &amp; Reviews</p>
           <h3>{reviews.length ? `${avg} ★ · ${reviews.length} ${reviews.length === 1 ? 'review' : 'reviews'}` : 'Customer reviews'}</h3>
         </div>
         <button type="button" className="sb-reviews-toggle" onClick={() => setFormOpen(v => !v)}>
@@ -623,10 +669,8 @@ function ProductReviews({ slug, productName }) {
           {reviews.map(item => (
             <article className="sb-review-item" key={item.id}>
               <div className="sb-review-meta">
+                <span className="pdp-review-badge">{item.rating} ★</span>
                 <strong>{item.name}</strong>
-                <span className="sb-review-stars" aria-label={`${item.rating} out of 5 stars`}>
-                  {'★'.repeat(item.rating)}{'☆'.repeat(5 - item.rating)}
-                </span>
                 <small>{item.date}</small>
               </div>
               <p>{item.comment}</p>
@@ -640,8 +684,18 @@ function ProductReviews({ slug, productName }) {
   );
 }
 
-function ProductStickyActionBar({ product, requestUrl, isMadeToOrder }) {
-  return <div className="product-sticky-bar"><span>{product.name} · {money(product.price)}</span><Link className="solid-button" href={requestUrl}>{isMadeToOrder ? 'Request this design' : 'Add to bag'}</Link><a className="outline-button" href={storeSettings.instagramUrl} target="_blank" rel="noreferrer">Instagram</a></div>;
+function ProductStickyActionBar({ product, requestUrl, isMadeToOrder, onAddToBag }) {
+  return (
+    <div className="product-sticky-bar">
+      <span>{product.name} · {money(product.price)}</span>
+      {isMadeToOrder ? (
+        <Link className="solid-button" href={requestUrl}>Request this design</Link>
+      ) : (
+        <button type="button" className="solid-button" onClick={onAddToBag}>Add to bag</button>
+      )}
+      <a className="outline-button" href={storeSettings.instagramUrl} target="_blank" rel="noreferrer">Instagram</a>
+    </div>
+  );
 }
 
 function ProductDetail({ slug }) {
@@ -650,8 +704,11 @@ function ProductDetail({ slug }) {
   const [size, setSize] = useState('');
   const [message, setMessage] = useState('');
   const [showSticky, setShowSticky] = useState(false);
+  const [reviewStats, setReviewStats] = useState({ count: 0, avg: null });
   const [wishlist, setWishlist] = useStoredItems(WISHLIST_KEY);
+  const [, setBag] = useStoredItems(BAG_KEY);
   const [options, setOptions] = useState({ color: '', back: '', sleeve: '', lining: '' });
+
   useEffect(() => {
     const updateSticky = () => setShowSticky(window.scrollY > 620);
     updateSticky();
@@ -664,6 +721,22 @@ function ProductDetail({ slug }) {
     const alreadySaved = wishlist.some(item => item.slug === product.slug);
     setWishlist(items => alreadySaved ? items.filter(item => item.slug !== product.slug) : [...items, product]);
     setMessage(alreadySaved ? 'Removed from your wishlist.' : 'Saved to your wishlist.');
+  }
+
+  function addToBag() {
+    if (!product) return;
+    setBag(items => {
+      const existing = items.find(item => item.slug === product.slug && (item.size || '') === size);
+      if (existing) {
+        return items.map(item =>
+          item.slug === product.slug && (item.size || '') === size
+            ? { ...item, quantity: (Number(item.quantity) || 1) + 1 }
+            : item
+        );
+      }
+      return [...items, { ...product, size, quantity: 1 }];
+    });
+    setMessage('Added to your pickup bag.');
   }
 
   async function shareProduct() {
@@ -683,6 +756,7 @@ function ProductDetail({ slug }) {
   if (!product) {
     return <><StoreHeader /><main className="store-page"><div className="empty-state"><p className="eyebrow dark-eyebrow">Piece not found</p><h1>This piece has wandered off.</h1><Link className="outline-button" href="/collections/new-arrivals">Explore new arrivals</Link></div></main></>;
   }
+
   const related = products.filter(item => item.slug !== product.slug).map(item => ({
     item,
     score: Number(item.workType === product.workType) * 4 + Number(item.color === product.color) * 2 + Number(item.occasion === product.occasion)
@@ -690,42 +764,157 @@ function ProductDetail({ slug }) {
   const categoryProducts = products.filter(item => item.category === product.category && item.slug !== product.slug).slice(0, 8);
   const requestUrl = `/contact?design=${encodeURIComponent(product.slug)}&color=${encodeURIComponent(options.color)}&back=${encodeURIComponent(options.back)}&sleeve=${encodeURIComponent(options.sleeve)}&lining=${encodeURIComponent(options.lining)}`;
   const isMadeToOrder = product.type === 'Made to order';
+  const isSaved = wishlist.some(item => item.slug === product.slug);
 
-  return <>
-    <StoreHeader />
-    <main className="store-page">
-      <p className="breadcrumbs"><Link href="/">Home</Link> / <Link href={`/collections/${collectionSlugFor(product.category)}`}>{product.category}</Link> / {product.name}</p>
-      <div className="product-detail-page">
-        <div className="sb-detail-left">
-          <DesignOverview product={product}/>
-          <ProductReviews slug={product.slug} productName={product.name} />
-        </div>
-        <section className="detail-panel">
-          <p className="eyebrow dark-eyebrow">{product.category} · {product.workType}</p>
-          <h1>{product.name}</h1>
-          <p className="detail-price">{money(product.price)}</p>
-          <span className="product-type-tag detail-type-tag">{product.type}</span>
-          <p>{product.workType} design in {product.fabric.toLowerCase()}, made to order. The boutique confirms the final price and timing before the order is accepted.</p>
-          <OptionSelectors product={product} options={options} setOptions={setOptions}/>
-          {!isMadeToOrder && <div className="detail-sizes"><div><span>Size</span><Link className="text-button" href="/size-guide">Size guide</Link></div><div>{(product.age.length ? product.age : ['XS', 'S', 'M', 'L', 'XL']).map(item => <button type="button" className={item === size ? 'active' : ''} aria-pressed={item === size} key={item} onClick={() => { setSize(item); setMessage(''); }}>{item}</button>)}</div></div>}
-          {isMadeToOrder ? <p className="custom-order-note">Price and timing confirmed by the boutique before accepting your request. Measurements are taken in person at our store.</p> : <p className="custom-order-note">Ready to collect from our store. No home delivery.</p>}
-          <Link className="solid-button" href={requestUrl}>{isMadeToOrder ? 'Request this design' : 'Add to bag'}</Link>
-          <p className="inline-message" role="status">{message}</p>
-          <div className="product-action-links"><button className="text-button detail-link" type="button" onClick={toggleWishlist}>{wishlist.some(item => item.slug === product.slug) ? 'Remove from wishlist' : 'Add to wishlist'}</button><button className="text-button detail-link" type="button" onClick={shareProduct}>Share design</button><a className="text-button detail-link" href={storeSettings.instagramUrl} target="_blank" rel="noreferrer">Chat on Instagram</a></div>
-          <div className="product-pickup-panel"><strong>Collect at our store</strong><span>{pickupLocationLabel}</span><small>{pickupAddressText}</small></div>
-          <div className="detail-accordions">
-            <details><summary>Work details</summary><p>{product.workType} · {product.occasion} · {product.color}. Final design details are confirmed with the boutique.</p></details>
-            <details><summary>Fabric and care</summary><p>{product.fabric}. Care instructions are confirmed with the finished garment.</p></details>
-            <details><summary>How custom orders work</summary><p>Send a design request. The boutique will confirm price and timing, then take your measurements in person at the store.</p></details>
-            <details><summary>Alterations</summary><p>Ask the boutique about alteration availability through Instagram before visiting.</p></details>
+  return (
+    <>
+      <StoreHeader />
+      <main className="pdp-page">
+        <div className="pdp-container">
+          <nav className="pdp-breadcrumbs" aria-label="Breadcrumb">
+            <Link href="/">Home</Link>
+            <span>/</span>
+            <Link href="/collections/new-arrivals">Catalogue</Link>
+            <span>/</span>
+            <Link href={`/collections/${collectionSlugFor(product.category)}`}>{product.category}</Link>
+            <span>/</span>
+            <span>{product.name}</span>
+          </nav>
+
+          <div className="pdp-layout">
+            <DesignOverview
+              product={product}
+              isSaved={isSaved}
+              onToggleWishlist={toggleWishlist}
+              onShare={shareProduct}
+              requestUrl={requestUrl}
+              isMadeToOrder={isMadeToOrder}
+              onAddToBag={addToBag}
+            />
+
+            <div className="pdp-info-col">
+              <div className="pdp-header-block">
+                <p className="pdp-brand-line">Sri Bhavani Designer Boutique · {product.category}</p>
+                <h1>{product.name}</h1>
+
+                <div className="pdp-rating-row">
+                  <a href="#pdp-reviews" className="pdp-rating-link">
+                    <span className="pdp-rating-pill">
+                      {reviewStats.avg ? `${reviewStats.avg} ★` : 'New'}
+                    </span>
+                    <span>
+                      {reviewStats.count
+                        ? `${reviewStats.count} ${reviewStats.count === 1 ? 'Review' : 'Reviews'}`
+                        : 'Be the first to review'}
+                    </span>
+                  </a>
+                  <span className="pdp-type-chip">{product.type}</span>
+                </div>
+
+                <div className="pdp-price-block">
+                  <p className="pdp-price">{money(product.price)}</p>
+                  <p className="pdp-price-note">
+                    {isMadeToOrder
+                      ? 'Final price and timeline confirmed by the boutique before accepting your order.'
+                      : 'Inclusive of boutique finishing · In-store pickup only.'}
+                  </p>
+                </div>
+
+                {message && <p className="pdp-inline-toast" role="status">{message}</p>}
+              </div>
+
+              <section className="pdp-box">
+                <h2 className="pdp-box-title">Highlights</h2>
+                <ul className="pdp-highlights">
+                  <li><strong>Work:</strong> {product.workType} craftsmanship</li>
+                  <li><strong>Fabric:</strong> {product.fabric}</li>
+                  <li><strong>Shade:</strong> {product.color} (custom colour matching available)</li>
+                  <li><strong>Occasion:</strong> {product.occasion}</li>
+                  <li><strong>Fitting:</strong> In-person measurements at our Ram Nagar boutique</li>
+                </ul>
+              </section>
+
+              <section className="pdp-box">
+                <h2 className="pdp-box-title">Customise Your Order</h2>
+                <OptionSelectors product={product} options={options} setOptions={setOptions} />
+                {!isMadeToOrder && (
+                  <div className="detail-sizes pdp-sizes">
+                    <div>
+                      <span>Select size</span>
+                      <Link className="text-button" href="/size-guide">Size guide</Link>
+                    </div>
+                    <div>
+                      {(product.age.length ? product.age : ['XS', 'S', 'M', 'L', 'XL']).map(item => (
+                        <button
+                          type="button"
+                          className={item === size ? 'active' : ''}
+                          aria-pressed={item === size}
+                          key={item}
+                          onClick={() => { setSize(item); setMessage(''); }}
+                        >
+                          {item}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </section>
+
+              <section className="pdp-box pdp-service-box">
+                <h2 className="pdp-box-title">Store Pickup &amp; Services</h2>
+                <div className="pdp-service-grid">
+                  <div>
+                    <strong>Collect at boutique</strong>
+                    <span>{pickupLocationLabel}</span>
+                    <small>{pickupAddressText}</small>
+                  </div>
+                  <div>
+                    <strong>Custom measurements</strong>
+                    <span>Taken in person at the store</span>
+                    <small>Alterations confirmed via Instagram before visiting.</small>
+                  </div>
+                </div>
+              </section>
+
+              <section className="pdp-box">
+                <h2 className="pdp-box-title">Specifications</h2>
+                <dl className="pdp-spec-table">
+                  <div><dt>Category</dt><dd>{product.category}</dd></div>
+                  <div><dt>Work Type</dt><dd>{product.workType}</dd></div>
+                  <div><dt>Fabric</dt><dd>{product.fabric}</dd></div>
+                  <div><dt>Color</dt><dd>{product.color}</dd></div>
+                  <div><dt>Occasion</dt><dd>{product.occasion}</dd></div>
+                  <div><dt>Order Type</dt><dd>{product.type}</dd></div>
+                  <div><dt>Fulfilment</dt><dd>In-store pickup only (no home delivery)</dd></div>
+                </dl>
+              </section>
+
+              <div className="detail-accordions pdp-accordions">
+                <details><summary>Fabric &amp; care instructions</summary><p>{product.fabric}. Dry clean recommended for embroidered silk pieces; exact care notes are provided with the finished garment.</p></details>
+                <details><summary>How custom orders work</summary><p>Send a design request with your preferred options. Our boutique confirms pricing and delivery date, then takes your measurements in person.</p></details>
+                <details><summary>Alterations &amp; fittings</summary><p>Ask our team about alteration availability on Instagram before visiting the store.</p></details>
+              </div>
+
+              <ProductReviews slug={product.slug} productName={product.name} onStatsChange={setReviewStats} />
+            </div>
           </div>
-        </section>
-      </div>
-      <RelatedProducts title="Similar designs" items={related}/>
-      <RelatedProducts title={`More from ${product.category}`} items={categoryProducts}/>
-    </main>
-    {showSticky && <ProductStickyActionBar product={product} requestUrl={requestUrl} isMadeToOrder={isMadeToOrder}/>}
-  </>;
+
+          <div className="pdp-related-wrap">
+            <RelatedProducts title="Similar designs" items={related} />
+            <RelatedProducts title={`More from ${product.category}`} items={categoryProducts} />
+          </div>
+        </div>
+      </main>
+      {showSticky && (
+        <ProductStickyActionBar
+          product={product}
+          requestUrl={requestUrl}
+          isMadeToOrder={isMadeToOrder}
+          onAddToBag={addToBag}
+        />
+      )}
+    </>
+  );
 }
 
 function OptionSelectors({ product, options, setOptions }) {
