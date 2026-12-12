@@ -683,18 +683,10 @@ function ProductDetail({ slug }) {
   const product = products.find(item => item.slug === slug);
   const [size, setSize] = useState('');
   const [message, setMessage] = useState('');
-  const [showSticky, setShowSticky] = useState(false);
   const [reviewStats, setReviewStats] = useState({ count: 0, avg: null });
   const [wishlist, setWishlist] = useStoredItems(WISHLIST_KEY);
   const [, setBag] = useStoredItems(BAG_KEY);
   const [options, setOptions] = useState({ color: '', back: '', sleeve: '', lining: '' });
-
-  useEffect(() => {
-    const updateSticky = () => setShowSticky(window.scrollY > 620);
-    updateSticky();
-    window.addEventListener('scroll', updateSticky, { passive: true });
-    return () => window.removeEventListener('scroll', updateSticky);
-  }, []);
 
   function toggleWishlist() {
     if (!product) return;
@@ -942,14 +934,12 @@ function ProductDetail({ slug }) {
           </div>
         </div>
       </main>
-      {showSticky && (
-        <ProductStickyActionBar
-          product={product}
-          requestUrl={requestUrl}
-          isMadeToOrder={isMadeToOrder}
-          onAddToBag={addToBag}
-        />
-      )}
+      <ProductStickyActionBar
+        product={product}
+        requestUrl={requestUrl}
+        isMadeToOrder={isMadeToOrder}
+        onAddToBag={addToBag}
+      />
     </>
   );
 }
