@@ -5367,3 +5367,422 @@ button {
     max-height: 260px;
   }
 }
+
+/* ==========================================================================
+   CALM MONOCHROMATIC ADMIN PALETTE (Overrides multi-color accents)
+   ========================================================================== */
+.adm-shell {
+  background: #F7F3EE;
+  color: #1E1918;
+}
+
+.adm-sidebar {
+  background: #F1EAE0;
+  color: #1E1918;
+  border-right: 1px solid #DDD2C5;
+}
+
+.adm-brand {
+  border-bottom: 1px solid #DDD2C5;
+}
+
+.adm-wordmark span {
+  color: #1E1918;
+}
+
+.adm-wordmark small {
+  color: #6B1E2E;
+}
+
+.adm-sidebar-close {
+  border-color: #CBBBA9;
+  color: #1E1918;
+}
+
+.adm-nav-title {
+  color: #6A605A;
+}
+
+.adm-sidebar nav a {
+  color: #2A2321;
+  border-left: 2px solid transparent;
+}
+
+.adm-sidebar nav a:hover {
+  background: rgba(255, 255, 255, 0.65);
+  color: #1E1918;
+}
+
+.adm-sidebar nav a.is-active {
+  background: #FFFFFF;
+  border-left-color: #6B1E2E;
+  color: #6B1E2E;
+  font-weight: 500;
+}
+
+.adm-nav-badge {
+  background: #E7DDD1;
+  color: #2A2321;
+}
+
+.adm-sidebar nav a.is-active .adm-nav-badge {
+  background: #F4E7EA;
+  color: #6B1E2E;
+}
+
+.adm-sidebar-foot {
+  border-top: 1px solid #DDD2C5;
+}
+
+.adm-location-note {
+  color: #6A605A;
+}
+
+.adm-foot-link,
+.adm-foot-link.is-muted {
+  color: #2A2321;
+}
+
+.adm-foot-link:hover {
+  color: #6B1E2E;
+}
+
+.adm-topbar {
+  background: #FFFFFF;
+  border-bottom: 1px solid #E2D7CA;
+}
+
+.adm-eyebrow {
+  color: #6A605A;
+}
+
+.adm-stat,
+.adm-stat.is-maroon,
+.adm-stat.is-emerald,
+.adm-stat.is-gold,
+.adm-stat.is-ink {
+  border: 1px solid #E2D7CA;
+  border-top: 1px solid #E2D7CA;
+  background: #FFFFFF;
+}
+
+.adm-card {
+  border-color: #E2D7CA;
+}
+
+.adm-order-item {
+  background: #FAF7F3;
+  border-color: #E6DCD0;
+}
+
+.adm-order-top strong {
+  color: #1E1918;
+}
+
+.adm-status,
+.adm-status.is-new,
+.adm-status.is-progress,
+.adm-status.is-ready,
+.adm-status.is-done {
+  border: 1px solid #CBBBA9;
+  background: #FFFFFF;
+  color: #1E1918;
+  font-weight: 500;
+}
+
+.adm-status.is-ready {
+  border-color: #6B1E2E;
+  color: #6B1E2E;
+}
+
+.adm-col-bar-meta strong {
+  color: #1E1918;
+}
+
+.adm-col-track {
+  background: #ECE4DA;
+}
+
+.adm-col-track span {
+  background: #1E1918;
+}
+
+.adm-launch-box {
+  background: #FAF7F3;
+  border: 1px solid #E6DCD0;
+  border-left: 2px solid #1E1918;
+}
+
+.adm-status-pills .is-ok,
+.adm-status-pills .is-pending {
+  background: #FFFFFF;
+  color: #2A2321;
+  border: 1px solid #D5C8B9;
+  font-weight: 500;
+}
+
+.adm-text-link {
+  color: #1E1918;
+  border-bottom-color: #CBBBA9;
+}
+
+.adm-text-link:hover {
+  color: #6B1E2E;
+  border-bottom-color: #6B1E2E;
+}
+
+.adm-filter-tabs button {
+  background: #FFFFFF;
+  border-color: #D9CCC0;
+  color: #2A2321;
+}
+
+.adm-filter-tabs button.is-active,
+.adm-filter-tabs button:hover {
+  background: #1E1918;
+  border-color: #1E1918;
+  color: #FFFFFF;
+}
+
+.adm-btn-primary {
+  border-color: #1E1918;
+  background: #1E1918;
+  color: #FFFFFF;
+}
+
+.adm-btn-primary:hover {
+  border-color: #6B1E2E;
+  background: #6B1E2E;
+}
+
+.adm-upload-btn {
+  border-color: #1E1918;
+  background: #1E1918;
+  color: #FFFFFF;
+}
+
+.adm-upload-btn:hover {
+  border-color: #6B1E2E;
+  background: #6B1E2E;
+}
+
+.adm-design-cat {
+  color: #6A605A;
+}
+
+.adm-danger-link {
+  color: #6A605A;
+}
+
+.adm-danger-link:hover {
+  color: #6B1E2E;
+}
+
+.adm-info-banner {
+  background: #FAF7F3;
+  border-color: #E6DCD0;
+  border-left-color: #6B1E2E;
+}
+
+/* ==========================================================================
+   MINIMAL EDITORIAL LOGIN PAGE (.sb-auth-*)
+   ========================================================================== */
+.sb-auth-page {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 36px 20px;
+  background: #F6EFE6;
+  color: #1E1918;
+}
+
+.sb-auth-shell {
+  width: min(410px, 100%);
+  display: grid;
+  gap: 28px;
+  justify-items: center;
+}
+
+.sb-auth-brand {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+}
+
+.sb-auth-brand span {
+  font-family: var(--serif);
+  font-size: 30px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #1E1918;
+}
+
+.sb-auth-brand small {
+  margin-top: 6px;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #6B1E2E;
+}
+
+.sb-auth-card {
+  width: 100%;
+  padding: 38px 34px 32px;
+  background: #FFFFFF;
+  border: 1px solid #E0D4C6;
+}
+
+.sb-auth-head {
+  margin-bottom: 28px;
+}
+
+.sb-auth-head h1 {
+  margin: 0 0 8px;
+  font-family: var(--serif);
+  font-size: 34px;
+  font-weight: 400;
+  line-height: 1.05;
+  color: #1E1918;
+}
+
+.sb-auth-head p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #6A605A;
+}
+
+.sb-auth-form {
+  display: grid;
+  gap: 22px;
+}
+
+.sb-auth-form label {
+  display: grid;
+  gap: 6px;
+}
+
+.sb-auth-form label > span {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #6A605A;
+}
+
+.sb-auth-form input {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 0;
+  border: 0;
+  border-bottom: 1px solid #CBBBA9;
+  background: transparent;
+  color: #1E1918;
+  font-family: var(--sans);
+  font-size: 14.5px;
+  outline: none;
+  border-radius: 0;
+}
+
+.sb-auth-form input:focus {
+  border-bottom-color: #6B1E2E;
+}
+
+.sb-auth-password {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.sb-auth-password input {
+  padding-right: 52px;
+}
+
+.sb-auth-password button {
+  position: absolute;
+  right: 0;
+  border: 0;
+  background: transparent;
+  padding: 4px 0;
+  color: #6A605A;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.sb-auth-submit {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 6px;
+  border: 1px solid #1E1918;
+  background: #1E1918;
+  color: #FFFFFF;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.sb-auth-submit:hover {
+  border-color: #6B1E2E;
+  background: #6B1E2E;
+}
+
+.sb-auth-notice {
+  margin: 18px 0 0;
+  padding: 12px 14px;
+  background: #FAF7F3;
+  border-left: 2px solid #6B1E2E;
+  font-size: 13px;
+  color: #1E1918;
+}
+
+.sb-auth-switch {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid #EAE0D5;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  font-size: 13px;
+  color: #6A605A;
+}
+
+.sb-auth-switch button {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: #1E1918;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: #CBBBA9;
+  text-underline-offset: 4px;
+}
+
+.sb-auth-switch button:hover {
+  color: #6B1E2E;
+  text-decoration-color: #6B1E2E;
+}
+
+.sb-auth-back {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #6A605A;
+}
+
+.sb-auth-back:hover {
+  color: #1E1918;
+}
+
+@media (max-width: 480px) {
+  .sb-auth-card {
+    padding: 28px 22px 24px;
+  }
+}

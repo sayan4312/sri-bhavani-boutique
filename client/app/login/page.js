@@ -12,33 +12,40 @@ export default function LoginPage() {
     event.preventDefault();
     setNotice(
       mode === 'login'
-        ? 'Signed in (preview). Your wishlist and pickup bag stay saved in this browser.'
-        : 'Account created (preview). Your wishlist and pickup bag stay saved in this browser.'
+        ? 'Signed in (preview). Your saved designs and bag stay in this browser.'
+        : 'Account created (preview). Your saved designs and bag stay in this browser.'
     );
   }
 
   return (
     <main className="sb-auth-page">
-      <div className="sb-auth-wrap">
-        <Link className="sb-auth-brand" href="/" aria-label="Return to Sri Bhavani Designer Boutique">
+      <div className="sb-auth-shell">
+        <Link className="sb-auth-brand" href="/" aria-label="Sri Bhavani Designer Boutique home">
           <span>Sri Bhavani</span>
           <small>Designer Boutique</small>
         </Link>
 
         <section className="sb-auth-card" aria-label={mode === 'login' ? 'Sign in' : 'Create account'}>
-          <h1>{mode === 'login' ? 'Sign in' : 'Create account'}</h1>
+          <header className="sb-auth-head">
+            <h1>{mode === 'login' ? 'Welcome back' : 'Create account'}</h1>
+            <p>
+              {mode === 'login'
+                ? 'Sign in to view your wishlist and pickup orders.'
+                : 'Save your favourite designs for in-store pickup.'}
+            </p>
+          </header>
 
           <form className="sb-auth-form" onSubmit={submit}>
             {mode === 'register' && (
               <label>
-                <span>Name</span>
+                <span>Full name</span>
                 <input name="name" type="text" autoComplete="name" placeholder="Your name" required />
               </label>
             )}
 
             <label>
               <span>Email</span>
-              <input name="email" type="email" autoComplete="email" placeholder="you@example.com" required />
+              <input name="email" type="email" autoComplete="email" placeholder="name@example.com" required />
             </label>
 
             <label>
@@ -48,7 +55,7 @@ export default function LoginPage() {
                   name="password"
                   type={showPassword ? 'text' : 'password'}
                   autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-                  placeholder="••••••••"
+                  placeholder="Enter password"
                   required
                 />
                 <button
@@ -68,12 +75,12 @@ export default function LoginPage() {
 
           {notice && (
             <p className="sb-auth-notice" role="status">
-              {notice} <Link href="/wishlist">Wishlist →</Link>
+              {notice} <Link href="/wishlist">View wishlist →</Link>
             </p>
           )}
 
-          <p className="sb-auth-switch">
-            {mode === 'login' ? 'New here?' : 'Already have an account?'}{' '}
+          <footer className="sb-auth-switch">
+            <span>{mode === 'login' ? 'New to Sri Bhavani?' : 'Already have an account?'}</span>
             <button
               type="button"
               onClick={() => {
@@ -83,10 +90,10 @@ export default function LoginPage() {
             >
               {mode === 'login' ? 'Create account' : 'Sign in'}
             </button>
-          </p>
+          </footer>
         </section>
 
-        <Link className="sb-auth-back" href="/">← Back to boutique</Link>
+        <Link className="sb-auth-back" href="/">← Return to boutique</Link>
       </div>
     </main>
   );

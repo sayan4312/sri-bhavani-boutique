@@ -6,6 +6,7 @@ import { useState } from 'react';
 
 export default function AdminLoginPage() {
   const router = useRouter();
+  const [showPassword, setShowPassword] = useState(false);
   const [notice, setNotice] = useState('');
 
   function submitCredentials(event) {
@@ -15,41 +16,61 @@ export default function AdminLoginPage() {
 
   return (
     <main className="sb-auth-page">
-      <div className="sb-auth-wrap">
-        <Link className="sb-auth-brand" href="/">
+      <div className="sb-auth-shell">
+        <Link className="sb-auth-brand" href="/" aria-label="Sri Bhavani Designer Boutique home">
           <span>Sri Bhavani</span>
-          <small>Boutique Admin</small>
+          <small>Boutique Workspace</small>
         </Link>
 
         <section className="sb-auth-card" aria-label="Admin sign in">
-          <h1>Admin Sign In</h1>
+          <header className="sb-auth-head">
+            <h1>Admin sign in</h1>
+            <p>Manage pickup orders, designs, and store details.</p>
+          </header>
+
           <form className="sb-auth-form" onSubmit={submitCredentials}>
             <label>
               <span>Email</span>
               <input type="email" autoComplete="username" placeholder="boutique@example.com" required />
             </label>
+
             <label>
               <span>Password</span>
-              <input type="password" autoComplete="current-password" placeholder="••••••••" required />
+              <div className="sb-auth-password">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  placeholder="Enter password"
+                  required
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(value => !value)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                >
+                  {showPassword ? 'Hide' : 'Show'}
+                </button>
+              </div>
             </label>
+
             <button className="sb-auth-submit" type="submit">
-              Open Dashboard
+              Continue to workspace
             </button>
           </form>
 
           {notice && <p className="sb-auth-notice" role="status">{notice}</p>}
 
-          <p className="sb-auth-switch">
+          <footer className="sb-auth-switch">
             <button
               type="button"
-              onClick={() => setNotice('This admin workspace is a local preview without live authentication.')}
+              onClick={() => setNotice('This workspace is a local preview without live authentication.')}
             >
-              Forgot password?
+              Need help signing in?
             </button>
-          </p>
+          </footer>
         </section>
 
-        <Link className="sb-auth-back" href="/">← Back to storefront</Link>
+        <Link className="sb-auth-back" href="/">← Return to storefront</Link>
       </div>
     </main>
   );
