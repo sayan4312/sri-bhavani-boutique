@@ -5927,24 +5927,27 @@ button {
   margin-inline: auto;
 }
 
-.pdp-breadcrumbs {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin: 0 0 18px;
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: #7A6E66;
+.pdp-topbar {
+  margin: 0 0 12px;
 }
 
-.pdp-breadcrumbs a {
-  color: #5C514B;
+.pdp-back-btn {
+  width: 34px;
+  height: 34px;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid #DFD3C5;
+  background: #FFFFFF;
+  color: #1E1918;
+  font-size: 16px;
+  line-height: 1;
+  transition: border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease;
 }
 
-.pdp-breadcrumbs a:hover {
-  color: #6B1E2E;
+.pdp-back-btn:hover {
+  border-color: #1E1918;
+  background: #1E1918;
+  color: #FFFFFF;
 }
 
 .pdp-layout {
@@ -6513,30 +6516,18 @@ button {
   bottom: 0;
   display: flex !important;
   align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  padding: 12px clamp(14px, 3vw, 32px) calc(12px + env(safe-area-inset-bottom));
+  justify-content: center;
+  padding: 10px clamp(12px, 3vw, 24px) calc(10px + env(safe-area-inset-bottom));
   background: #FFFFFF;
   border-top: 1px solid #DFD3C5;
   box-shadow: 0 -6px 24px rgba(30, 21, 23, 0.08);
 }
 
-.product-sticky-bar > span {
-  min-width: 0;
-  flex: 1 1 auto;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 13.5px;
-  font-weight: 500;
-  color: #1E1918;
-}
-
 .product-sticky-actions {
-  display: flex;
-  align-items: center;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 10px;
-  flex-shrink: 0;
+  width: min(560px, 100%);
 }
 
 .product-sticky-bar .sticky-btn-cart,

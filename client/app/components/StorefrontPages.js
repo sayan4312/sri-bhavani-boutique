@@ -664,10 +664,9 @@ function ProductReviews({ slug, productName, onStatsChange }) {
   );
 }
 
-function ProductStickyActionBar({ product, requestUrl, onAddToBag }) {
+function ProductStickyActionBar({ requestUrl, onAddToBag }) {
   return (
     <div className="product-sticky-bar">
-      <span>{product.name} · {money(product.price)}</span>
       <div className="product-sticky-actions">
         <button type="button" className="sticky-btn-cart" onClick={onAddToBag}>Add to cart</button>
         <Link className="sticky-btn-request" href={requestUrl}>Request this design</Link>
@@ -677,6 +676,7 @@ function ProductStickyActionBar({ product, requestUrl, onAddToBag }) {
 }
 
 function ProductDetail({ slug }) {
+  const router = useRouter();
   const [products] = useCatalogDesigns();
   const product = products.find(item => item.slug === slug);
   const [size, setSize] = useState('');
@@ -741,15 +741,19 @@ function ProductDetail({ slug }) {
       <StoreHeader />
       <main className="pdp-page">
         <div className="pdp-container">
-          <nav className="pdp-breadcrumbs" aria-label="Breadcrumb">
-            <Link href="/">Home</Link>
-            <span>/</span>
-            <Link href="/collections/new-arrivals">Catalogue</Link>
-            <span>/</span>
-            <Link href={`/collections/${collectionSlugFor(product.category)}`}>{product.category}</Link>
-            <span>/</span>
-            <span>{product.name}</span>
-          </nav>
+          <div className="pdp-topbar">
+            <button
+              type="button"
+              className="pdp-back-btn"
+              aria-label="Go back"
+              onClick={() => {
+                if (typeof window !== 'undefined' && window.history.length > 1) router.back();
+                else router.push(`/collections/${collectionSlugFor(product.category)}`);
+              }}
+            >
+              ←
+            </button>
+          </div>
 
           <div className="pdp-layout">
             {/* 1. Picture */}
@@ -852,7 +856,6 @@ function ProductDetail({ slug }) {
 
               {/* 3. Item Name & Price */}
               <div className="pdp-header-block">
-                <p className="pdp-brand-line">Sri Bhavani Designer Boutique · {product.category}</p>
                 <h1>{product.name}</h1>
 
                 <div className="pdp-price-block">
@@ -933,9 +936,7 @@ function ProductDetail({ slug }) {
         </div>
       </main>
       <ProductStickyActionBar
-        product={product}
         requestUrl={requestUrl}
-        isMadeToOrder={isMadeToOrder}
         onAddToBag={addToBag}
       />
     </>
