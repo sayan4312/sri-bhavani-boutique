@@ -148,21 +148,21 @@ export default function AdminWorkspace({ section = 'overview' }) {
   }
 
   function handleNewDesignPhoto(event) {
-    const files = Array.from(event.currentTarget.files || []).slice(0, 6);
+    const files = Array.from(event.currentTarget.files || []);
     if (!files.length) return;
     const collected = [];
     files.forEach(file => {
       readImageAsDataUrl(file, dataUrl => {
         collected.push(dataUrl);
         if (collected.length === files.length) {
-          setDesignImagesPreview(current => [...current, ...collected].slice(0, 6));
+          setDesignImagesPreview(current => [...current, ...collected]);
         }
       });
     });
   }
 
   function handleCardPhotoUpload(slug, name, event) {
-    const files = Array.from(event.currentTarget.files || []).slice(0, 6);
+    const files = Array.from(event.currentTarget.files || []);
     if (!files.length) return;
     const collected = [];
     files.forEach(file => {

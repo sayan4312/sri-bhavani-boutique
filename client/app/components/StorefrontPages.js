@@ -449,13 +449,9 @@ function DesignOverview({ product }) {
       ? product.images
       : product.image ? [product.image] : [];
     if (uploaded.length) {
-      return uploaded.map((src, index) => ({ src, label: `${product.name} · View ${index + 1}` }));
+      return uploaded.map((src, index) => ({ src, alt: `${product.name} (${index + 1})` }));
     }
-    return [
-      { src: '', label: 'Front view · Photo coming soon' },
-      { src: '', label: 'Back & neckline · Photo coming soon' },
-      { src: '', label: 'Embroidery detail · Photo coming soon' }
-    ];
+    return [{ src: '', alt: product.name }];
   }, [product]);
 
   function scrollToSlide(index) {
@@ -480,10 +476,10 @@ function DesignOverview({ product }) {
             {slides.map((slide, index) => (
               <div className="sb-gallery-slide" key={`${product.slug}-slide-${index}`}>
                 {slide.src ? (
-                  <img src={slide.src} alt={slide.label} />
+                  <img src={slide.src} alt={slide.alt} />
                 ) : (
                   <div className="cat-photo-empty">
-                    <span>{slide.label}</span>
+                    <span>Photo coming soon</span>
                   </div>
                 )}
               </div>
@@ -523,7 +519,7 @@ function DesignOverview({ product }) {
                 type="button"
                 role="tab"
                 aria-selected={activeSlide === index}
-                aria-label={`View photo ${index + 1}`}
+                aria-label={`Photo ${index + 1}`}
                 className={activeSlide === index ? 'is-active' : ''}
                 onClick={() => scrollToSlide(index)}
               />
@@ -539,6 +535,107 @@ function DesignOverview({ product }) {
         <div><dt>Color</dt><dd>{product.color}</dd></div>
         <div><dt>Occasion</dt><dd>{product.occasion}</dd></div>
       </dl>
+    </section>
+  );
+}
+
+function ProductReviews({ slug, productName }) {
+  const storageKey = `sb-reviews-${slug}`;
+  const [reviews, setReviews] = useState([]);
+  const [formOpen, setFormOpen] = useState(false);
+  const [rating, setRating] = useState(5);
+  const [name, setName] = useState('');
+  const [comment, setComment] = useState('');
+
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey) || '[]');
+      if (Array.isArray(saved)) setReviews(saved);
+    } catch {
+      setReviews([]);
+    }
+  }, [storageKey]);
+
+  function submitReview(event) {
+    event.preventDefault();
+    if (!name.trim() || !comment.trim()) return;
+    const entry = {
+      id: Date.now(),
+      name: name.trim(),
+      rating,
+      comment: comment.trim(),
+      date: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
+    };
+    const next = [entry, ...reviews];
+    setReviews(next);
+    try { localStorage.setItem(storageKey, JSON.stringify(next)); } catch {}
+    setName('');
+    setComment('');
+    setRating(5);
+    setFormOpen(false);
+  }
+
+  const avg = reviews.length
+    ? (reviews.reduce((sum, item) => sum + item.rating, 0) / reviews.length).toFixed(1)
+    : null;
+
+  return (
+    <section className="sb-reviews" aria-label={`Reviews for ${productName}`}>
+      <div className="sb-reviews-head">
+        <div>
+          <p className="eyebrow dark-eyebrow">Client Reviews</p>
+          <h3>{reviews.length ? `${avg} ★ · ${reviews.length} ${reviews.length === 1 ? 'review' : 'reviews'}` : 'Customer reviews'}</h3>
+        </div>
+        <button type="button" className="sb-reviews-toggle" onClick={() => setFormOpen(v => !v)}>
+          {formOpen ? 'Cancel' : 'Write a review'}
+        </button>
+      </div>
+
+      {formOpen && (
+        <form className="sb-review-form" onSubmit={submitReview}>
+          <div className="sb-star-picker" role="radiogroup" aria-label="Rating">
+            {[1, 2, 3, 4, 5].map(star => (
+              <button
+                key={star}
+                type="button"
+                aria-label={`${star} star${star === 1 ? '' : 's'}`}
+                className={star <= rating ? 'is-filled' : ''}
+                onClick={() => setRating(star)}
+              >
+                ★
+              </button>
+            ))}
+          </div>
+          <label>
+            <span>Your name</span>
+            <input value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Ananya R." required />
+          </label>
+          <label>
+            <span>Your review</span>
+            <textarea value={comment} onChange={e => setComment(e.target.value)} rows={3} placeholder="Share your experience with the fit, embroidery, or fabric..." required />
+          </label>
+          <button type="submit" className="cat-btn-primary">Submit review</button>
+        </form>
+      )}
+
+      {reviews.length ? (
+        <div className="sb-review-list">
+          {reviews.map(item => (
+            <article className="sb-review-item" key={item.id}>
+              <div className="sb-review-meta">
+                <strong>{item.name}</strong>
+                <span className="sb-review-stars" aria-label={`${item.rating} out of 5 stars`}>
+                  {'★'.repeat(item.rating)}{'☆'.repeat(5 - item.rating)}
+                </span>
+                <small>{item.date}</small>
+              </div>
+              <p>{item.comment}</p>
+            </article>
+          ))}
+        </div>
+      ) : (
+        <p className="sb-reviews-empty">No reviews yet. Be the first to share feedback on this design.</p>
+      )}
     </section>
   );
 }
@@ -599,7 +696,10 @@ function ProductDetail({ slug }) {
     <main className="store-page">
       <p className="breadcrumbs"><Link href="/">Home</Link> / <Link href={`/collections/${collectionSlugFor(product.category)}`}>{product.category}</Link> / {product.name}</p>
       <div className="product-detail-page">
-        <DesignOverview product={product}/>
+        <div className="sb-detail-left">
+          <DesignOverview product={product}/>
+          <ProductReviews slug={product.slug} productName={product.name} />
+        </div>
         <section className="detail-panel">
           <p className="eyebrow dark-eyebrow">{product.category} · {product.workType}</p>
           <h1>{product.name}</h1>
