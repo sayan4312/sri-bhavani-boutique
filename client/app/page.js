@@ -217,7 +217,11 @@ export default function Home() {
                     alt="Artisan hands working fine gold zari embroidery with a needle and gold beads on emerald-green silk stretched on a wooden adda frame"
                   />
                 </div>
-                <figcaption><strong>Hand embroidery</strong><span>Stitch by stitch</span></figcaption>
+                <figcaption>
+                  <small className="craft-step">01 · Craft</small>
+                  <strong>Hand embroidery</strong>
+                  <span>Stitch by stitch</span>
+                </figcaption>
               </figure>
               <figure className="reveal">
                 <div className="craft-media">
@@ -229,7 +233,11 @@ export default function Home() {
                     alt="Top-down view of hand-drawn blouse sketches, jewel-toned fabric swatches, measuring tape, tailor's chalk, and a hand sketching on a dark walnut table"
                   />
                 </div>
-                <figcaption><strong>Custom design</strong><span>Designed around you</span></figcaption>
+                <figcaption>
+                  <small className="craft-step">02 · Bespoke</small>
+                  <strong>Custom design</strong>
+                  <span>Designed around you</span>
+                </figcaption>
               </figure>
               <figure className="reveal">
                 <div className="craft-media">
@@ -241,7 +249,11 @@ export default function Home() {
                     alt="Hands carefully folding a mustard and maroon silk blouse into soft tissue paper tied with gold thread on a deep forest-green surface"
                   />
                 </div>
-                <figcaption><strong>Thoughtful finish</strong><span>Finished with care</span></figcaption>
+                <figcaption>
+                  <small className="craft-step">03 · Presentation</small>
+                  <strong>Thoughtful finish</strong>
+                  <span>Finished with care</span>
+                </figcaption>
               </figure>
             </div>
           </div>
