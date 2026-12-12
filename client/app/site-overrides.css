@@ -6390,3 +6390,112 @@ button {
     letter-spacing: 0.08em;
   }
 }
+
+/* Styles & Color variant pills and tightened Product Details */
+.pdp-variants-box {
+  display: grid;
+  gap: 18px;
+}
+
+.pdp-variant-group {
+  display: grid;
+  gap: 10px;
+}
+
+.pdp-variant-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #1E1918;
+}
+
+.pdp-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pdp-pill {
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 1px solid #DFD3C5;
+  background: #FAF7F3;
+  color: #2A2321;
+  font-size: 12px;
+  font-weight: 500;
+  transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+}
+
+.pdp-pill:hover {
+  border-color: #6B1E2E;
+  color: #6B1E2E;
+}
+
+.pdp-pill.is-active {
+  border-color: #6B1E2E;
+  background: #6B1E2E;
+  color: #FFFFFF;
+}
+
+.pdp-style-selects {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.pdp-style-selects label {
+  display: grid;
+  gap: 5px;
+}
+
+.pdp-style-selects label > span {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #7A6E66;
+}
+
+.pdp-style-selects select {
+  width: 100%;
+  min-height: 38px;
+  padding: 6px 10px;
+  border: 1px solid #DDD2C5;
+  background: #FFFFFF;
+  color: #1E1918;
+  font-family: var(--sans);
+  font-size: 13px;
+  outline: none;
+}
+
+.pdp-style-selects select:focus {
+  border-color: #6B1E2E;
+}
+
+.pdp-order-action {
+  margin-top: 16px;
+}
+
+.pdp-order-action .pdp-cta-primary {
+  width: 100%;
+}
+
+.pdp-spec-spaced {
+  margin-top: 18px;
+}
+
+.pdp-inline-accordions {
+  margin-top: 14px;
+  padding-top: 4px;
+}
+
+.pdp-inline-accordions details:last-child {
+  border-bottom: 0;
+}
+
+@media (max-width: 767px) {
+  .pdp-style-selects {
+    grid-template-columns: 1fr;
+  }
+}

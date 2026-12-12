@@ -440,7 +440,7 @@ function ProductListing({ category = 'New Arrivals', initialQuery = '' }) {
   );
 }
 
-function DesignOverview({ product, isSaved, onToggleWishlist, onShare, requestUrl, isMadeToOrder, onAddToBag }) {
+function DesignOverview({ product, isSaved, onToggleWishlist, onShare }) {
   const trackRef = useRef(null);
   const [activeSlide, setActiveSlide] = useState(0);
 
@@ -556,26 +556,6 @@ function DesignOverview({ product, isSaved, onToggleWishlist, onShare, requestUr
             )}
           </div>
         </div>
-      </div>
-
-      <div className="pdp-cta-row">
-        {isMadeToOrder ? (
-          <Link className="pdp-cta-primary" href={requestUrl}>
-            Request this design
-          </Link>
-        ) : (
-          <button type="button" className="pdp-cta-primary" onClick={onAddToBag}>
-            Add to bag
-          </button>
-        )}
-        <a
-          className="pdp-cta-secondary"
-          href={storeSettings.instagramUrl}
-          target="_blank"
-          rel="noreferrer"
-        >
-          Chat on Instagram
-        </a>
       </div>
     </div>
   );
@@ -782,61 +762,81 @@ function ProductDetail({ slug }) {
           </nav>
 
           <div className="pdp-layout">
+            {/* 1. Picture */}
             <DesignOverview
               product={product}
               isSaved={isSaved}
               onToggleWishlist={toggleWishlist}
               onShare={shareProduct}
-              requestUrl={requestUrl}
-              isMadeToOrder={isMadeToOrder}
-              onAddToBag={addToBag}
             />
 
             <div className="pdp-info-col">
-              <div className="pdp-header-block">
-                <p className="pdp-brand-line">Sri Bhavani Designer Boutique · {product.category}</p>
-                <h1>{product.name}</h1>
-
-                <div className="pdp-rating-row">
-                  <a href="#pdp-reviews" className="pdp-rating-link">
-                    <span className="pdp-rating-pill">
-                      {reviewStats.avg ? `${reviewStats.avg} ★` : 'New'}
-                    </span>
-                    <span>
-                      {reviewStats.count
-                        ? `${reviewStats.count} ${reviewStats.count === 1 ? 'Review' : 'Reviews'}`
-                        : 'Be the first to review'}
-                    </span>
-                  </a>
-                  <span className="pdp-type-chip">{product.type}</span>
+              {/* 2. Styles & Color */}
+              <section className="pdp-box pdp-variants-box" aria-label="Styles and color">
+                <div className="pdp-variant-group">
+                  <span className="pdp-variant-label">
+                    Color{options.color ? `: ${options.color}` : `: ${product.color}`}
+                  </span>
+                  <div className="pdp-pill-row">
+                    {[...new Set([product.color, 'Red', 'Maroon', 'Green', 'Gold'])].map(clr => {
+                      const active = (options.color || product.color) === clr;
+                      return (
+                        <button
+                          key={clr}
+                          type="button"
+                          className={`pdp-pill ${active ? 'is-active' : ''}`}
+                          aria-pressed={active}
+                          onClick={() => setOptions(current => ({ ...current, color: clr }))}
+                        >
+                          {clr}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
 
-                <div className="pdp-price-block">
-                  <p className="pdp-price">{money(product.price)}</p>
-                  <p className="pdp-price-note">
-                    {isMadeToOrder
-                      ? 'Final price and timeline confirmed by the boutique before accepting your order.'
-                      : 'Inclusive of boutique finishing · In-store pickup only.'}
-                  </p>
+                <div className="pdp-variant-group">
+                  <span className="pdp-variant-label">
+                    Style{options.back || options.sleeve ? ` · ${[options.back, options.sleeve].filter(Boolean).join(', ')}` : ''}
+                  </span>
+                  <div className="pdp-style-selects">
+                    <label>
+                      <span>Back design</span>
+                      <select
+                        value={options.back}
+                        onChange={event => setOptions(current => ({ ...current, back: event.target.value }))}
+                      >
+                        <option value="">Classic</option>
+                        <option value="Deep back">Deep back</option>
+                        <option value="Keyhole">Keyhole</option>
+                        <option value="Custom">Custom</option>
+                      </select>
+                    </label>
+                    <label>
+                      <span>Sleeve style</span>
+                      <select
+                        value={options.sleeve}
+                        onChange={event => setOptions(current => ({ ...current, sleeve: event.target.value }))}
+                      >
+                        <option value="">Elbow length</option>
+                        <option value="Short">Short</option>
+                        <option value="Full length">Full length</option>
+                        <option value="Custom">Custom</option>
+                      </select>
+                    </label>
+                    <label>
+                      <span>Lining</span>
+                      <select
+                        value={options.lining}
+                        onChange={event => setOptions(current => ({ ...current, lining: event.target.value }))}
+                      >
+                        <option value="">With lining</option>
+                        <option value="Without lining">Without lining</option>
+                      </select>
+                    </label>
+                  </div>
                 </div>
 
-                {message && <p className="pdp-inline-toast" role="status">{message}</p>}
-              </div>
-
-              <section className="pdp-box">
-                <h2 className="pdp-box-title">Highlights</h2>
-                <ul className="pdp-highlights">
-                  <li><strong>Work:</strong> {product.workType} craftsmanship</li>
-                  <li><strong>Fabric:</strong> {product.fabric}</li>
-                  <li><strong>Shade:</strong> {product.color} (custom colour matching available)</li>
-                  <li><strong>Occasion:</strong> {product.occasion}</li>
-                  <li><strong>Fitting:</strong> In-person measurements at our Ram Nagar boutique</li>
-                </ul>
-              </section>
-
-              <section className="pdp-box">
-                <h2 className="pdp-box-title">Customise Your Order</h2>
-                <OptionSelectors product={product} options={options} setOptions={setOptions} />
                 {!isMadeToOrder && (
                   <div className="detail-sizes pdp-sizes">
                     <div>
@@ -860,47 +860,84 @@ function ProductDetail({ slug }) {
                 )}
               </section>
 
-              <section className="pdp-box pdp-service-box">
-                <h2 className="pdp-box-title">Store Pickup &amp; Services</h2>
-                <div className="pdp-service-grid">
-                  <div>
-                    <strong>Collect at boutique</strong>
-                    <span>{pickupLocationLabel}</span>
-                    <small>{pickupAddressText}</small>
-                  </div>
-                  <div>
-                    <strong>Custom measurements</strong>
-                    <span>Taken in person at the store</span>
-                    <small>Alterations confirmed via Instagram before visiting.</small>
-                  </div>
-                </div>
-              </section>
+              {/* 3. Item Name & Price */}
+              <div className="pdp-header-block">
+                <p className="pdp-brand-line">Sri Bhavani Designer Boutique · {product.category}</p>
+                <h1>{product.name}</h1>
 
+                <div className="pdp-price-block">
+                  <p className="pdp-price">{money(product.price)}</p>
+                  <div className="pdp-rating-row">
+                    <a href="#pdp-reviews" className="pdp-rating-link">
+                      <span className="pdp-rating-pill">
+                        {reviewStats.avg ? `${reviewStats.avg} ★` : 'New'}
+                      </span>
+                      <span>
+                        {reviewStats.count
+                          ? `${reviewStats.count} ${reviewStats.count === 1 ? 'Review' : 'Reviews'}`
+                          : 'Be the first to review'}
+                      </span>
+                    </a>
+                    <span className="pdp-type-chip">{product.type}</span>
+                  </div>
+                  <p className="pdp-price-note">
+                    {isMadeToOrder
+                      ? 'Final price and timeline confirmed by the boutique before accepting your order.'
+                      : 'Inclusive of boutique finishing · In-store pickup only.'}
+                  </p>
+                </div>
+
+                <div className="pdp-order-action">
+                  {isMadeToOrder ? (
+                    <Link className="pdp-cta-primary" href={requestUrl}>
+                      Request this design
+                    </Link>
+                  ) : (
+                    <button type="button" className="pdp-cta-primary" onClick={addToBag}>
+                      Add to bag
+                    </button>
+                  )}
+                </div>
+
+                {message && <p className="pdp-inline-toast" role="status">{message}</p>}
+              </div>
+
+              {/* 4. Product Details */}
               <section className="pdp-box">
-                <h2 className="pdp-box-title">Specifications</h2>
-                <dl className="pdp-spec-table">
+                <h2 className="pdp-box-title">Product Details</h2>
+                <ul className="pdp-highlights">
+                  <li><strong>Work:</strong> {product.workType} craftsmanship</li>
+                  <li><strong>Fabric:</strong> {product.fabric}</li>
+                  <li><strong>Shade:</strong> {product.color} (custom colour matching available)</li>
+                  <li><strong>Occasion:</strong> {product.occasion}</li>
+                  <li><strong>Pickup &amp; Fitting:</strong> {pickupLocationLabel} · In-person measurements at store</li>
+                </ul>
+
+                <dl className="pdp-spec-table pdp-spec-spaced">
                   <div><dt>Category</dt><dd>{product.category}</dd></div>
                   <div><dt>Work Type</dt><dd>{product.workType}</dd></div>
                   <div><dt>Fabric</dt><dd>{product.fabric}</dd></div>
                   <div><dt>Color</dt><dd>{product.color}</dd></div>
                   <div><dt>Occasion</dt><dd>{product.occasion}</dd></div>
                   <div><dt>Order Type</dt><dd>{product.type}</dd></div>
-                  <div><dt>Fulfilment</dt><dd>In-store pickup only (no home delivery)</dd></div>
+                  <div><dt>Store</dt><dd>{pickupAddressText}</dd></div>
                 </dl>
+
+                <div className="detail-accordions pdp-inline-accordions">
+                  <details><summary>Fabric &amp; care instructions</summary><p>{product.fabric}. Dry clean recommended for embroidered silk pieces; exact care notes are provided with the finished garment.</p></details>
+                  <details><summary>How custom orders work</summary><p>Send a design request with your preferred options. Our boutique confirms pricing and delivery date, then takes your measurements in person.</p></details>
+                  <details><summary>Alterations &amp; fittings</summary><p>Ask our team about alteration availability on Instagram before visiting the store.</p></details>
+                </div>
               </section>
 
-              <div className="detail-accordions pdp-accordions">
-                <details><summary>Fabric &amp; care instructions</summary><p>{product.fabric}. Dry clean recommended for embroidered silk pieces; exact care notes are provided with the finished garment.</p></details>
-                <details><summary>How custom orders work</summary><p>Send a design request with your preferred options. Our boutique confirms pricing and delivery date, then takes your measurements in person.</p></details>
-                <details><summary>Alterations &amp; fittings</summary><p>Ask our team about alteration availability on Instagram before visiting the store.</p></details>
-              </div>
-
+              {/* 5. Reviews */}
               <ProductReviews slug={product.slug} productName={product.name} onStatsChange={setReviewStats} />
             </div>
           </div>
 
+          {/* 6. Similar Products */}
           <div className="pdp-related-wrap">
-            <RelatedProducts title="Similar designs" items={related} />
+            <RelatedProducts title="Similar products" items={related} />
             <RelatedProducts title={`More from ${product.category}`} items={categoryProducts} />
           </div>
         </div>
