@@ -989,8 +989,8 @@
     inset: 0;
     height: 100%;
     object-fit: cover;
-    object-position: center 15%;
-    transform: none;
+    object-position: center top;
+    transform: translateY(26px);
   }
 
   .editorial {
