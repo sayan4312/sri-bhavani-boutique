@@ -560,6 +560,7 @@ const journalEntries = {
 };
 
 function JournalArticle({ slug }) {
+  const [products] = useCatalogDesigns();
   const entry = journalEntries[slug] || journalEntries['maggam-and-zardosi-craft'];
   return (
     <>
