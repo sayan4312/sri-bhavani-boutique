@@ -3568,8 +3568,8 @@ button {
 }
 
 .cat-chips button.is-active {
-  background: #6B1E2E;
-  border-color: #6B1E2E;
+  background: #141212;
+  border-color: #141212;
   color: #FFFFFF;
 }
 
@@ -3818,14 +3818,14 @@ button {
 }
 
 .cat-btn-primary {
-  border: 1px solid #6B1E2E;
-  background: #6B1E2E;
+  border: 1px solid #141212;
+  background: #141212;
   color: #FFFFFF;
 }
 
 .cat-btn-primary:hover {
-  border-color: #1E1517;
-  background: #1E1517;
+  border-color: #2E2827;
+  background: #2E2827;
 }
 
 .cat-btn-ghost {
@@ -5927,27 +5927,26 @@ button {
   margin-inline: auto;
 }
 
-.pdp-topbar {
-  margin: 0 0 12px;
-}
-
-.pdp-back-btn {
-  width: 34px;
-  height: 34px;
-  display: inline-grid;
-  place-items: center;
-  border: 1px solid #DFD3C5;
-  background: #FFFFFF;
+.pdp-back-arrow {
+  position: absolute;
+  top: 16px;
+  left: 18px;
+  z-index: 4;
+  display: inline-block;
+  padding: 2px 4px;
+  border: 0;
+  background: transparent;
   color: #1E1918;
-  font-size: 16px;
+  font-size: 20px;
   line-height: 1;
-  transition: border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease;
+  cursor: pointer;
+  text-shadow: 0 1px 6px rgba(255, 255, 255, 0.85);
+  transition: transform 0.16s ease, opacity 0.16s ease;
 }
 
-.pdp-back-btn:hover {
-  border-color: #1E1918;
-  background: #1E1918;
-  color: #FFFFFF;
+.pdp-back-arrow:hover {
+  transform: translateX(-2px);
+  opacity: 0.72;
 }
 
 .pdp-layout {
@@ -6084,14 +6083,14 @@ button {
 }
 
 .pdp-cta-primary {
-  border: 1px solid #6B1E2E;
-  background: #6B1E2E;
+  border: 1px solid #141212;
+  background: #141212;
   color: #FFFFFF;
 }
 
 .pdp-cta-primary:hover {
-  border-color: #531623;
-  background: #531623;
+  border-color: #2E2827;
+  background: #2E2827;
 }
 
 .pdp-cta-secondary {
@@ -6436,8 +6435,8 @@ button {
 }
 
 .pdp-pill.is-active {
-  border-color: #6B1E2E;
-  background: #6B1E2E;
+  border-color: #141212;
+  background: #141212;
   color: #FFFFFF;
 }
 

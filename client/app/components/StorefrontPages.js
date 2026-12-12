@@ -440,7 +440,7 @@ function ProductListing({ category = 'New Arrivals', initialQuery = '' }) {
   );
 }
 
-function DesignOverview({ product, isSaved, onToggleWishlist, onShare }) {
+function DesignOverview({ product, isSaved, onToggleWishlist, onShare, onBack }) {
   const trackRef = useRef(null);
   const [activeSlide, setActiveSlide] = useState(0);
 
@@ -495,6 +495,22 @@ function DesignOverview({ product, isSaved, onToggleWishlist, onShare }) {
         )}
 
         <div className="pdp-stage-wrap">
+          <span
+            role="button"
+            tabIndex={0}
+            className="pdp-back-arrow"
+            aria-label="Go back"
+            onClick={onBack}
+            onKeyDown={event => {
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                onBack();
+              }
+            }}
+          >
+            ←
+          </span>
+
           <div className="pdp-stage-actions">
             <button
               type="button"
@@ -741,20 +757,6 @@ function ProductDetail({ slug }) {
       <StoreHeader />
       <main className="pdp-page">
         <div className="pdp-container">
-          <div className="pdp-topbar">
-            <button
-              type="button"
-              className="pdp-back-btn"
-              aria-label="Go back"
-              onClick={() => {
-                if (typeof window !== 'undefined' && window.history.length > 1) router.back();
-                else router.push(`/collections/${collectionSlugFor(product.category)}`);
-              }}
-            >
-              ←
-            </button>
-          </div>
-
           <div className="pdp-layout">
             {/* 1. Picture */}
             <DesignOverview
@@ -762,6 +764,10 @@ function ProductDetail({ slug }) {
               isSaved={isSaved}
               onToggleWishlist={toggleWishlist}
               onShare={shareProduct}
+              onBack={() => {
+                if (typeof window !== 'undefined' && window.history.length > 1) router.back();
+                else router.push(`/collections/${collectionSlugFor(product.category)}`);
+              }}
             />
 
             <div className="pdp-info-col">
