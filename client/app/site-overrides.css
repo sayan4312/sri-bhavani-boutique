@@ -3568,8 +3568,8 @@ button {
 }
 
 .cat-chips button.is-active {
-  background: #141212;
-  border-color: #141212;
+  background: #6B1E2E;
+  border-color: #6B1E2E;
   color: #FFFFFF;
 }
 
@@ -3818,14 +3818,14 @@ button {
 }
 
 .cat-btn-primary {
-  border: 1px solid #141212;
-  background: #141212;
+  border: 1px solid #6B1E2E;
+  background: #6B1E2E;
   color: #FFFFFF;
 }
 
 .cat-btn-primary:hover {
-  border-color: #2E2827;
-  background: #2E2827;
+  border-color: #531623;
+  background: #531623;
 }
 
 .cat-btn-ghost {
@@ -5540,31 +5540,31 @@ button {
 
 .adm-filter-tabs button.is-active,
 .adm-filter-tabs button:hover {
-  background: #1E1918;
-  border-color: #1E1918;
+  background: #6B1E2E;
+  border-color: #6B1E2E;
   color: #FFFFFF;
 }
 
 .adm-btn-primary {
-  border-color: #1E1918;
-  background: #1E1918;
+  border-color: #6B1E2E;
+  background: #6B1E2E;
   color: #FFFFFF;
 }
 
 .adm-btn-primary:hover {
-  border-color: #6B1E2E;
-  background: #6B1E2E;
+  border-color: #531623;
+  background: #531623;
 }
 
 .adm-upload-btn {
-  border-color: #1E1918;
-  background: #1E1918;
+  border-color: #6B1E2E;
+  background: #6B1E2E;
   color: #FFFFFF;
 }
 
 .adm-upload-btn:hover {
-  border-color: #6B1E2E;
-  background: #6B1E2E;
+  border-color: #531623;
+  background: #531623;
 }
 
 .adm-design-cat {
@@ -5743,8 +5743,8 @@ button {
   width: 100%;
   min-height: 48px;
   margin-top: 6px;
-  border: 1px solid #1E1918;
-  background: #1E1918;
+  border: 1px solid #6B1E2E;
+  background: #6B1E2E;
   color: #FFFFFF;
   font-size: 11.5px;
   font-weight: 600;
@@ -5754,8 +5754,8 @@ button {
 }
 
 .sb-auth-submit:hover {
-  border-color: #6B1E2E;
-  background: #6B1E2E;
+  border-color: #531623;
+  background: #531623;
 }
 
 .sb-auth-notice {
@@ -6083,14 +6083,14 @@ button {
 }
 
 .pdp-cta-primary {
-  border: 1px solid #141212;
-  background: #141212;
+  border: 1px solid #6B1E2E;
+  background: #6B1E2E;
   color: #FFFFFF;
 }
 
 .pdp-cta-primary:hover {
-  border-color: #2E2827;
-  background: #2E2827;
+  border-color: #531623;
+  background: #531623;
 }
 
 .pdp-cta-secondary {
@@ -6435,8 +6435,8 @@ button {
 }
 
 .pdp-pill.is-active {
-  border-color: #141212;
-  background: #141212;
+  border-color: #6B1E2E;
+  background: #6B1E2E;
   color: #FFFFFF;
 }
 
@@ -6545,24 +6545,24 @@ button {
 }
 
 .product-sticky-bar .sticky-btn-cart {
-  border: 1px solid #1E1918;
+  border: 1px solid #6B1E2E;
   background: #FFFFFF;
-  color: #1E1918;
+  color: #6B1E2E;
 }
 
 .product-sticky-bar .sticky-btn-cart:hover {
-  background: #F4EFE8;
+  background: #FAF3F5;
 }
 
 .product-sticky-bar .sticky-btn-request {
-  border: 1px solid #141212;
-  background: #141212;
+  border: 1px solid #6B1E2E;
+  background: #6B1E2E;
   color: #FFFFFF;
 }
 
 .product-sticky-bar .sticky-btn-request:hover {
-  border-color: #2E2827;
-  background: #2E2827;
+  border-color: #531623;
+  background: #531623;
 }
 
 @media (max-width: 767px) {
