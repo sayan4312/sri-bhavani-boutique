@@ -679,24 +679,24 @@
     position: fixed;
     top: 0;
     z-index: 40;
-    height: 56px;
+    height: 66px;
     background: transparent;
-    border-bottom: 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.22);
   }
 
   .site-header.scrolled {
     position: fixed;
     top: 0;
     z-index: 40;
-    height: 56px;
+    height: 66px;
     background: var(--bg);
     border-bottom: 1px solid var(--line);
   }
 
   .site-header .header-main {
-    height: 55px;
-    grid-template-columns: 48px minmax(0, 1fr) 48px;
-    padding-inline: 14px;
+    height: 65px;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    padding-inline: 16px;
     gap: 4px;
   }
 
@@ -716,27 +716,27 @@
   .site-header:not(.scrolled) .wordmark span,
   .site-header.scrolled .wordmark span {
     font-family: var(--serif);
-    font-size: clamp(15px, 4.4vw, 18px);
+    font-size: clamp(17px, 4.9vw, 20px);
     font-weight: 500;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.16em;
   }
 
   .site-header:not(.scrolled) .wordmark small {
-    margin-top: 3px;
+    margin-top: 4px;
     color: #FFFFFF;
     font-family: var(--sans);
-    font-size: 8px;
+    font-size: 9px;
     font-weight: 600;
-    letter-spacing: 0.16em;
+    letter-spacing: 0.18em;
   }
 
   .site-header.scrolled .wordmark small {
-    margin-top: 3px;
+    margin-top: 4px;
     color: var(--brand);
     font-family: var(--sans);
-    font-size: 8px;
+    font-size: 9px;
     font-weight: 500;
-    letter-spacing: 0.16em;
+    letter-spacing: 0.18em;
   }
 
   .site-header:not(.scrolled) .mobile-bag {
@@ -745,12 +745,12 @@
   }
 
   .site-header .menu-trigger {
-    width: 32px;
+    width: 34px;
     padding: 5px 2px;
   }
 
   .site-header .menu-trigger span {
-    width: 22px;
+    width: 24px;
     margin-block: 6px;
   }
 
@@ -759,13 +759,12 @@
     align-items: center;
     justify-self: end;
     width: auto;
-    gap: 5px;
-    padding: 4px 0 4px 4px;
+    padding: 4px;
   }
 
   .site-header .mobile-bag svg {
-    width: 19px;
-    height: 19px;
+    width: 22px;
+    height: 22px;
   }
 
   .mobile-bag-count {

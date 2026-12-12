@@ -123,7 +123,7 @@ export default function Home() {
           <button className="menu-trigger mobile-only" aria-expanded={menuOpen} aria-controls="mobile-menu" aria-label="Open menu" onClick={()=>setMenuOpen(true)}><span/><span/></button>
           <Link className="wordmark" href="/" aria-label="Sri Bhavani Designer Boutique home"><span>Sri Bhavani</span><small>Designer Boutique</small></Link>
           <div className="header-right desktop-only"><Link href="/login">Account</Link><button type="button" onClick={()=>setCatalog({title:'Wishlist',items:wishlist.map(storefrontProduct).filter(Boolean)})}><Icon name="heart"/><span>Wishlist ({wishlist.length})</span></button><button type="button" onClick={()=>setBagOpen(true)}>Bag ({bagCount})</button></div>
-          <button type="button" className="mobile-bag mobile-only" aria-label={`Shopping bag, ${bagCount} items`} onClick={()=>setBagOpen(true)}><Icon name="bag"/><span className="mobile-bag-count">{bagCount}</span></button>
+          <button type="button" className="mobile-bag mobile-only" aria-label={`Shopping bag, ${bagCount} items`} onClick={()=>setBagOpen(true)}><Icon name="bag"/></button>
         </div>
         <nav className="desktop-nav" aria-label="Primary navigation">
           <button className="nav-link" aria-expanded={megaOpen} aria-controls="desktop-collections-menu" onClick={()=>setMegaOpen(!megaOpen)}>Shop Collections</button>
