@@ -5923,7 +5923,7 @@ button {
 }
 
 .pdp-container {
-  width: min(calc(100% - var(--gutter) * 2), 1280px);
+  width: min(calc(100% - var(--gutter) * 2), 1380px);
   margin-inline: auto;
 }
 
@@ -5951,7 +5951,7 @@ button {
 
 .pdp-layout {
   display: grid;
-  grid-template-columns: minmax(0, 480px) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
   gap: 32px;
   align-items: start;
 }
@@ -6023,6 +6023,17 @@ button {
 .pdp-stage {
   aspect-ratio: 4 / 3;
   border: 0;
+}
+
+@media (min-width: 961px) {
+  .pdp-stage {
+    aspect-ratio: auto;
+    height: clamp(460px, calc(100svh - 175px), 680px);
+  }
+
+  .pdp-thumbs {
+    max-height: clamp(460px, calc(100svh - 175px), 680px);
+  }
 }
 
 .pdp-stage-actions {
