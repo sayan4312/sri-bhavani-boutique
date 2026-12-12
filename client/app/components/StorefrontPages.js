@@ -441,12 +441,106 @@ function ProductListing({ category = 'New Arrivals', initialQuery = '' }) {
 }
 
 function DesignOverview({ product }) {
-  return <section className="design-overview" aria-label="Design details">
-    <DesignPhoto product={product} className="sb-detail-photo" />
-    <p className="eyebrow dark-eyebrow">{product.category}</p>
-    <h2>{product.workType}</h2>
-    <dl><div><dt>Fabric</dt><dd>{product.fabric}</dd></div><div><dt>Color</dt><dd>{product.color}</dd></div><div><dt>Occasion</dt><dd>{product.occasion}</dd></div></dl>
-  </section>;
+  const trackRef = useRef(null);
+  const [activeSlide, setActiveSlide] = useState(0);
+
+  const slides = useMemo(() => {
+    const uploaded = Array.isArray(product.images) && product.images.length
+      ? product.images
+      : product.image ? [product.image] : [];
+    if (uploaded.length) {
+      return uploaded.map((src, index) => ({ src, label: `${product.name} · View ${index + 1}` }));
+    }
+    return [
+      { src: '', label: 'Front view · Photo coming soon' },
+      { src: '', label: 'Back & neckline · Photo coming soon' },
+      { src: '', label: 'Embroidery detail · Photo coming soon' }
+    ];
+  }, [product]);
+
+  function scrollToSlide(index) {
+    const clamped = Math.max(0, Math.min(slides.length - 1, index));
+    setActiveSlide(clamped);
+    const el = trackRef.current;
+    if (el) el.scrollTo({ left: clamped * el.clientWidth, behavior: 'smooth' });
+  }
+
+  function handleScroll() {
+    const el = trackRef.current;
+    if (!el || !el.clientWidth) return;
+    const idx = Math.round(el.scrollLeft / el.clientWidth);
+    if (idx !== activeSlide) setActiveSlide(idx);
+  }
+
+  return (
+    <section className="design-overview" aria-label="Design details">
+      <div className="sb-gallery">
+        <div className="sb-gallery-stage">
+          <div className="sb-gallery-track" ref={trackRef} onScroll={handleScroll}>
+            {slides.map((slide, index) => (
+              <div className="sb-gallery-slide" key={`${product.slug}-slide-${index}`}>
+                {slide.src ? (
+                  <img src={slide.src} alt={slide.label} />
+                ) : (
+                  <div className="cat-photo-empty">
+                    <span>{slide.label}</span>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+
+          {slides.length > 1 && (
+            <>
+              <button
+                type="button"
+                className="sb-gallery-arrow is-prev"
+                aria-label="Previous photo"
+                disabled={activeSlide === 0}
+                onClick={() => scrollToSlide(activeSlide - 1)}
+              >
+                ‹
+              </button>
+              <button
+                type="button"
+                className="sb-gallery-arrow is-next"
+                aria-label="Next photo"
+                disabled={activeSlide === slides.length - 1}
+                onClick={() => scrollToSlide(activeSlide + 1)}
+              >
+                ›
+              </button>
+              <span className="sb-gallery-counter">{activeSlide + 1} / {slides.length}</span>
+            </>
+          )}
+        </div>
+
+        {slides.length > 1 && (
+          <div className="sb-gallery-dots" role="tablist" aria-label="Design photos">
+            {slides.map((_, index) => (
+              <button
+                key={index}
+                type="button"
+                role="tab"
+                aria-selected={activeSlide === index}
+                aria-label={`View photo ${index + 1}`}
+                className={activeSlide === index ? 'is-active' : ''}
+                onClick={() => scrollToSlide(index)}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+
+      <p className="eyebrow dark-eyebrow">{product.category}</p>
+      <h2>{product.workType}</h2>
+      <dl>
+        <div><dt>Fabric</dt><dd>{product.fabric}</dd></div>
+        <div><dt>Color</dt><dd>{product.color}</dd></div>
+        <div><dt>Occasion</dt><dd>{product.occasion}</dd></div>
+      </dl>
+    </section>
+  );
 }
 
 function ProductStickyActionBar({ product, requestUrl, isMadeToOrder }) {

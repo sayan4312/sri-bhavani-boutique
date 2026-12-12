@@ -87,7 +87,7 @@ export default function AdminWorkspace({ section = 'overview' }) {
   const [designs, setDesigns] = useCatalogDesigns();
   const [orderModalOpen, setOrderModalOpen] = useState(false);
   const [designModalOpen, setDesignModalOpen] = useState(false);
-  const [designImagePreview, setDesignImagePreview] = useState('');
+  const [designImagesPreview, setDesignImagesPreview] = useState([]);
   const [notice, setNotice] = useState('');
   const [boutiqueForm, setBoutiqueForm] = useState({
     name: storeSettings.name,
@@ -148,17 +148,35 @@ export default function AdminWorkspace({ section = 'overview' }) {
   }
 
   function handleNewDesignPhoto(event) {
-    const file = event.currentTarget.files?.[0];
-    if (!file) return;
-    readImageAsDataUrl(file, dataUrl => setDesignImagePreview(dataUrl));
+    const files = Array.from(event.currentTarget.files || []).slice(0, 6);
+    if (!files.length) return;
+    const collected = [];
+    files.forEach(file => {
+      readImageAsDataUrl(file, dataUrl => {
+        collected.push(dataUrl);
+        if (collected.length === files.length) {
+          setDesignImagesPreview(current => [...current, ...collected].slice(0, 6));
+        }
+      });
+    });
   }
 
   function handleCardPhotoUpload(slug, name, event) {
-    const file = event.currentTarget.files?.[0];
-    if (!file) return;
-    readImageAsDataUrl(file, dataUrl => {
-      setDesigns(current => current.map(item => (item.slug === slug ? { ...item, image: dataUrl } : item)));
-      flash(`Photo updated for "${name}".`);
+    const files = Array.from(event.currentTarget.files || []).slice(0, 6);
+    if (!files.length) return;
+    const collected = [];
+    files.forEach(file => {
+      readImageAsDataUrl(file, dataUrl => {
+        collected.push(dataUrl);
+        if (collected.length === files.length) {
+          setDesigns(current => current.map(item => (
+            item.slug === slug
+              ? { ...item, image: collected[0], images: collected }
+              : item
+          )));
+          flash(`${collected.length} photo${collected.length === 1 ? '' : 's'} updated for "${name}".`);
+        }
+      });
     });
     event.currentTarget.value = '';
   }
@@ -168,6 +186,8 @@ export default function AdminWorkspace({ section = 'overview' }) {
     const values = Object.fromEntries(new FormData(event.currentTarget));
     const name = String(values.name || '').trim();
     const slug = `${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${Date.now().toString().slice(-4)}`;
+    const urlPhoto = String(values.imageUrl || '').trim();
+    const allImages = designImagesPreview.length ? designImagesPreview : (urlPhoto ? [urlPhoto] : []);
     const nextDesign = {
       slug,
       name,
@@ -179,11 +199,12 @@ export default function AdminWorkspace({ section = 'overview' }) {
       type: String(values.type || 'Made to order'),
       age: [],
       tags: [],
-      image: designImagePreview || String(values.imageUrl || '').trim() || '',
+      image: allImages[0] || '',
+      images: allImages,
       price: null
     };
     setDesigns(current => [nextDesign, ...current]);
-    setDesignImagePreview('');
+    setDesignImagesPreview([]);
     setDesignModalOpen(false);
     flash(`"${name}" added to catalogue.`);
   }
@@ -520,10 +541,11 @@ export default function AdminWorkspace({ section = 'overview' }) {
 
                         <div className="adm-design-actions">
                           <label className="adm-upload-btn">
-                            {item.image ? 'Change photo' : 'Add photo'}
+                            {item.image ? 'Change photos' : 'Add photos'}
                             <input
                               type="file"
                               accept="image/*"
+                              multiple
                               onChange={event => handleCardPhotoUpload(item.slug, item.name, event)}
                             />
                           </label>
@@ -640,7 +662,7 @@ export default function AdminWorkspace({ section = 'overview' }) {
           <form className="adm-modal" onSubmit={addDesign}>
             <div className="adm-modal-head">
               <h2 id="adm-design-title">Add Catalogue Design</h2>
-              <button type="button" onClick={() => { setDesignImagePreview(''); setDesignModalOpen(false); }} aria-label="Close">×</button>
+              <button type="button" onClick={() => { setDesignImagesPreview([]); setDesignModalOpen(false); }} aria-label="Close">×</button>
             </div>
             <label><span>Design Name</span><input name="name" placeholder="e.g. Bridal Zardosi Blouse" required autoFocus /></label>
             <div className="adm-form-grid">
@@ -673,20 +695,24 @@ export default function AdminWorkspace({ section = 'overview' }) {
               </select>
             </label>
             <label>
-              <span>Design Photo (optional)</span>
-              <input type="file" accept="image/*" onChange={handleNewDesignPhoto} />
+              <span>Design Photos (optional, multiple allowed)</span>
+              <input type="file" accept="image/*" multiple onChange={handleNewDesignPhoto} />
             </label>
             <label>
               <span>Or Photo URL (optional)</span>
               <input name="imageUrl" type="url" placeholder="https://..." />
             </label>
-            {designImagePreview && (
-              <div className="adm-photo-preview">
-                <img src={designImagePreview} alt="Design preview" />
+            {designImagesPreview.length > 0 && (
+              <div className="adm-photo-preview-row">
+                {designImagesPreview.map((src, index) => (
+                  <div className="adm-photo-preview" key={index}>
+                    <img src={src} alt={`Design preview ${index + 1}`} />
+                  </div>
+                ))}
               </div>
             )}
             <div className="adm-modal-actions">
-              <button type="button" className="adm-btn-secondary" onClick={() => { setDesignImagePreview(''); setDesignModalOpen(false); }}>Cancel</button>
+              <button type="button" className="adm-btn-secondary" onClick={() => { setDesignImagesPreview([]); setDesignModalOpen(false); }}>Cancel</button>
               <button type="submit" className="adm-btn-primary">Add Design</button>
             </div>
           </form>

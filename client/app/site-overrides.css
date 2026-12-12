@@ -3639,7 +3639,7 @@ button {
 .cat-card-media {
   position: relative;
   width: 100%;
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 4 / 3;
   background: #EFE5DA;
   border-bottom: 1px solid #E5D9CC;
   overflow: hidden;
@@ -4659,7 +4659,7 @@ button {
 .adm-design-media {
   position: relative;
   width: 100%;
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 4 / 3;
   background: #EDE3D8;
   border-bottom: 1px solid #D9CCC0;
   overflow: hidden;
@@ -5055,5 +5055,131 @@ button {
 
   .adm-form-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Medium-size horizontal swipeable product gallery on /products/[slug] */
+.sb-gallery {
+  margin-bottom: 20px;
+}
+
+.sb-gallery-stage {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  border: 1px solid #D9CCC0;
+  background: #EFE5DA;
+  overflow: hidden;
+}
+
+.sb-gallery-track {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.sb-gallery-track::-webkit-scrollbar {
+  display: none;
+}
+
+.sb-gallery-slide {
+  flex: 0 0 100%;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  max-height: 360px;
+  scroll-snap-align: start;
+  position: relative;
+}
+
+.sb-gallery-slide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sb-gallery-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #D9CCC0;
+  background: rgba(255, 255, 255, 0.92);
+  color: #1C1514;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.sb-gallery-arrow.is-prev {
+  left: 10px;
+}
+
+.sb-gallery-arrow.is-next {
+  right: 10px;
+}
+
+.sb-gallery-arrow:hover:not(:disabled) {
+  background: #6B1E2E;
+  border-color: #6B1E2E;
+  color: #FFFFFF;
+}
+
+.sb-gallery-arrow:disabled {
+  opacity: 0.35;
+}
+
+.sb-gallery-counter {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 2;
+  padding: 3px 9px;
+  background: rgba(30, 21, 23, 0.82);
+  color: #FBF6EE;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+
+.sb-gallery-dots {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.sb-gallery-dots button {
+  width: 24px;
+  height: 4px;
+  padding: 0;
+  border: 0;
+  background: #D9CCC0;
+  transition: background-color 0.2s ease, width 0.2s ease;
+}
+
+.sb-gallery-dots button.is-active {
+  width: 36px;
+  background: #6B1E2E;
+}
+
+.adm-photo-preview-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 767px) {
+  .sb-gallery-stage {
+    max-width: 100%;
+  }
+
+  .sb-gallery-slide {
+    max-height: 260px;
   }
 }
