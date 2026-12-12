@@ -7,7 +7,7 @@ import { pickupLocationLabel, storeSettings } from '../storeSettings';
 import { useCatalogDesigns } from './useStoredItems';
 
 const navItems = [
-  { id: 'overview', label: 'Overview', href: '/admin' },
+  { id: 'overview', label: 'Dashboard', href: '/admin' },
   { id: 'orders', label: 'Pickup Orders', href: '/admin/orders' },
   { id: 'designs', label: 'Design Catalogue', href: '/admin/designs' },
   { id: 'settings', label: 'Boutique Details', href: '/admin/settings' }
@@ -17,7 +17,7 @@ const initialOrders = [
   {
     id: 'SB-2041',
     client: 'Lakshmi Narayana',
-    phone: 'Provided in store',
+    phone: 'In-store enquiry',
     design: 'Bridal Maggam Blouse',
     notes: 'Maroon silk · elbow sleeve · pearl border',
     date: 'Today',
@@ -26,7 +26,7 @@ const initialOrders = [
   {
     id: 'SB-2040',
     client: 'Divya Reddy',
-    phone: 'Provided in store',
+    phone: 'In-store enquiry',
     design: 'Kids Pattu Lehenga',
     notes: '5–7 years · magenta & gold zari',
     date: 'Yesterday',
@@ -35,7 +35,7 @@ const initialOrders = [
   {
     id: 'SB-2039',
     client: 'Sravani Kulkarni',
-    phone: 'Provided in store',
+    phone: 'In-store enquiry',
     design: 'Custom Peacock Blouse',
     notes: 'Emerald silk · deep back with tassels',
     date: '3 days ago',
@@ -45,12 +45,31 @@ const initialOrders = [
 
 const orderStatuses = ['New request', 'In progress', 'Ready for pickup', 'Collected'];
 
-const statusTone = status => {
+const statusSlug = status => {
   if (status === 'Ready for pickup') return 'ready';
   if (status === 'Collected') return 'done';
   if (status === 'In progress') return 'progress';
   return 'new';
 };
+
+function readImageAsDataUrl(file, callback) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const maxWidth = 720;
+      const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      const ctx = canvas.getContext('2d');
+      ctx?.drawImage(img, 0, 0, canvas.width, canvas.height);
+      callback(canvas.toDataURL('image/jpeg', 0.82));
+    };
+    img.src = String(reader.result || '');
+  };
+  reader.readAsDataURL(file);
+}
 
 export default function AdminWorkspace({ section = 'overview' }) {
   const rawSection = section.split('/')[0].toLowerCase();
@@ -84,22 +103,31 @@ export default function AdminWorkspace({ section = 'overview' }) {
       const savedOrders = JSON.parse(localStorage.getItem('sb-admin-orders') || 'null');
       if (Array.isArray(savedOrders) && savedOrders.length) setOrders(savedOrders);
     } catch {
-      // Keep default sample state when localStorage is unavailable.
+      // Keep default sample orders when localStorage is unavailable.
     }
   }, []);
 
   function flash(message) {
     setNotice(message);
-    window.setTimeout(() => setNotice(''), 3000);
+    window.setTimeout(() => setNotice(''), 3200);
   }
 
-  function updateOrderStatus(orderId, nextStatus) {
+  function persistOrders(updater) {
     setOrders(current => {
-      const next = current.map(order => order.id === orderId ? { ...order, status: nextStatus } : order);
+      const next = updater(current);
       try { localStorage.setItem('sb-admin-orders', JSON.stringify(next)); } catch {}
       return next;
     });
-    flash(`Order ${orderId} marked as "${nextStatus}".`);
+  }
+
+  function updateOrderStatus(orderId, nextStatus) {
+    persistOrders(current => current.map(order => (order.id === orderId ? { ...order, status: nextStatus } : order)));
+    flash(`Order ${orderId} updated to "${nextStatus}".`);
+  }
+
+  function deleteOrder(orderId) {
+    persistOrders(current => current.filter(order => order.id !== orderId));
+    flash(`Removed order ${orderId}.`);
   }
 
   function addOrder(event) {
@@ -110,38 +138,29 @@ export default function AdminWorkspace({ section = 'overview' }) {
       client: String(values.client || '').trim(),
       phone: String(values.phone || '').trim() || 'In-store enquiry',
       design: String(values.design || '').trim(),
-      notes: String(values.notes || '').trim() || 'Custom measurements in store',
+      notes: String(values.notes || '').trim() || 'Measurements taken in store',
       date: 'Just now',
       status: 'New request'
     };
-    setOrders(current => {
-      const next = [nextOrder, ...current];
-      try { localStorage.setItem('sb-admin-orders', JSON.stringify(next)); } catch {}
-      return next;
-    });
+    persistOrders(current => [nextOrder, ...current]);
     setOrderModalOpen(false);
     flash(`Added pickup order ${nextOrder.id}.`);
   }
 
-  function handleDesignPhoto(event) {
+  function handleNewDesignPhoto(event) {
     const file = event.currentTarget.files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      const img = new Image();
-      img.onload = () => {
-        const maxWidth = 720;
-        const scale = img.width > maxWidth ? maxWidth / img.width : 1;
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.round(img.width * scale);
-        canvas.height = Math.round(img.height * scale);
-        const ctx = canvas.getContext('2d');
-        ctx?.drawImage(img, 0, 0, canvas.width, canvas.height);
-        setDesignImagePreview(canvas.toDataURL('image/jpeg', 0.82));
-      };
-      img.src = String(reader.result || '');
-    };
-    reader.readAsDataURL(file);
+    readImageAsDataUrl(file, dataUrl => setDesignImagePreview(dataUrl));
+  }
+
+  function handleCardPhotoUpload(slug, name, event) {
+    const file = event.currentTarget.files?.[0];
+    if (!file) return;
+    readImageAsDataUrl(file, dataUrl => {
+      setDesigns(current => current.map(item => (item.slug === slug ? { ...item, image: dataUrl } : item)));
+      flash(`Photo updated for "${name}".`);
+    });
+    event.currentTarget.value = '';
   }
 
   function addDesign(event) {
@@ -176,8 +195,10 @@ export default function AdminWorkspace({ section = 'overview' }) {
 
   function saveBoutiqueSettings(event) {
     event.preventDefault();
-    flash('Boutique details updated for this preview. Update storeSettings.js to publish permanently.');
+    flash('Preview saved. Update client/app/storeSettings.js to publish permanently.');
   }
+
+  const collections = Object.values(collectionRoutes).filter(name => name !== 'New Arrivals');
 
   const filteredOrders = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -204,38 +225,32 @@ export default function AdminWorkspace({ section = 'overview' }) {
     totalDesigns: designs.length
   };
 
-  const collections = Object.values(collectionRoutes).filter(name => name !== 'New Arrivals');
-
   const pageMeta = {
-    overview: {
-      title: 'Boutique Overview',
-      subtitle: 'Custom bridal work, design catalogue, and Ram Nagar pickup orders.'
-    },
-    orders: {
-      title: 'Pickup Orders',
-      subtitle: 'Track custom blouse requests, tailoring progress, and in-store collection.'
-    },
-    designs: {
-      title: 'Design Catalogue',
-      subtitle: 'Browse and organize made-to-order designs across your five collections.'
-    },
-    settings: {
-      title: 'Boutique Details',
-      subtitle: 'Store address, contact confirmation status, and pickup policies.'
-    }
+    overview: { title: 'Dashboard', subtitle: 'At-a-glance view of custom work, pickups, and your catalogue.' },
+    orders: { title: 'Pickup Orders', subtitle: 'Manage custom blouse requests and in-store collection status.' },
+    designs: { title: 'Design Catalogue', subtitle: 'Add designs, upload photos, and manage what shoppers see live.' },
+    settings: { title: 'Boutique Details', subtitle: 'Store address, contact confirmation status, and pickup info.' }
   }[activeTab];
 
   return (
-    <div className="sb-admin">
-      <aside className={`sb-admin-sidebar ${sidebarOpen ? 'is-open' : ''}`}>
-        <div className="sb-admin-brand">
-          <Link href="/" className="sb-admin-wordmark">
+    <div className="adm-shell">
+      <aside className={`adm-sidebar ${sidebarOpen ? 'is-open' : ''}`}>
+        <div className="adm-brand">
+          <Link href="/" className="adm-wordmark">
             <span>Sri Bhavani</span>
-            <small>Designer Boutique</small>
+            <small>Boutique Admin</small>
           </Link>
+          <button
+            type="button"
+            className="adm-sidebar-close"
+            aria-label="Close navigation"
+            onClick={() => setSidebarOpen(false)}
+          >
+            ×
+          </button>
         </div>
 
-        <p className="sb-admin-nav-label">Workspace</p>
+        <p className="adm-nav-title">Menu</p>
         <nav aria-label="Admin navigation">
           {navItems.map(item => (
             <Link
@@ -244,115 +259,119 @@ export default function AdminWorkspace({ section = 'overview' }) {
               className={activeTab === item.id ? 'is-active' : ''}
               onClick={() => setSidebarOpen(false)}
             >
-              {item.label}
+              <span>{item.label}</span>
+              {item.id === 'orders' && <em className="adm-nav-badge">{counts.active + counts.ready}</em>}
+              {item.id === 'designs' && <em className="adm-nav-badge">{counts.totalDesigns}</em>}
             </Link>
           ))}
         </nav>
 
-        <div className="sb-admin-sidebar-footer">
-          <p>{pickupLocationLabel}</p>
-          <Link href="/">← View storefront</Link>
-          <Link href="/admin/login">Sign out</Link>
+        <div className="adm-sidebar-foot">
+          <p className="adm-location-note">{pickupLocationLabel}</p>
+          <Link href="/" className="adm-foot-link">↗ View live storefront</Link>
+          <Link href="/admin/login" className="adm-foot-link is-muted">Sign out</Link>
         </div>
       </aside>
 
       {sidebarOpen && (
         <button
           type="button"
-          className="sb-admin-scrim"
+          className="adm-scrim"
           aria-label="Close navigation"
           onClick={() => setSidebarOpen(false)}
         />
       )}
 
-      <div className="sb-admin-main">
-        <header className="sb-admin-topbar">
+      <div className="adm-main">
+        <header className="adm-topbar">
           <button
             type="button"
-            className="sb-admin-menu-btn"
+            className="adm-menu-btn"
             aria-label="Open menu"
             onClick={() => setSidebarOpen(true)}
           >
             ☰
           </button>
 
-          <label className="sb-admin-search">
+          <label className="adm-search">
             <span className="sr-only">Search orders or designs</span>
             <input
               type="search"
               value={search}
               onChange={event => setSearch(event.target.value)}
-              placeholder={activeTab === 'designs' ? 'Search designs, work type, fabric...' : 'Search pickup orders, clients, notes...'}
+              placeholder={activeTab === 'designs' ? 'Search designs, work, fabric...' : 'Search orders, clients, notes...'}
             />
           </label>
 
-          <div className="sb-admin-top-actions">
-            <Link href="/" className="sb-admin-ghost-btn">Storefront</Link>
-            <button type="button" className="sb-admin-primary-btn" onClick={() => setOrderModalOpen(true)}>
-              + New order
+          <div className="adm-top-actions">
+            <button type="button" className="adm-btn-secondary" onClick={() => setDesignModalOpen(true)}>
+              + Add Design
+            </button>
+            <button type="button" className="adm-btn-primary" onClick={() => setOrderModalOpen(true)}>
+              + New Order
             </button>
           </div>
         </header>
 
-        <main className="sb-admin-content">
-          <header className="sb-admin-header">
+        <main className="adm-content">
+          <div className="adm-page-head">
             <div>
-              <p className="sb-admin-eyebrow">Sri Bhavani Workspace</p>
+              <p className="adm-eyebrow">Sri Bhavani Workspace</p>
               <h1>{pageMeta.title}</h1>
-              <p className="sb-admin-subtitle">{pageMeta.subtitle}</p>
+              <p className="adm-subtitle">{pageMeta.subtitle}</p>
             </div>
-            {activeTab === 'designs' && (
-              <button type="button" className="sb-admin-primary-btn" onClick={() => setDesignModalOpen(true)}>
-                + Add design
-              </button>
-            )}
-          </header>
+          </div>
 
           {activeTab === 'overview' && (
             <>
-              <section className="sb-admin-stats" aria-label="Boutique summary">
-                <article className="sb-admin-stat">
-                  <span>Active custom work</span>
+              <section className="adm-stats" aria-label="Boutique metrics">
+                <article className="adm-stat is-maroon">
+                  <span>Active Orders</span>
                   <strong>{counts.active}</strong>
-                  <small>New &amp; in progress</small>
+                  <small>New &amp; in tailoring</small>
                 </article>
-                <article className="sb-admin-stat">
-                  <span>Ready for pickup</span>
+                <article className="adm-stat is-emerald">
+                  <span>Ready for Pickup</span>
                   <strong>{counts.ready}</strong>
-                  <small>Awaiting client collection</small>
+                  <small>Awaiting collection</small>
                 </article>
-                <article className="sb-admin-stat">
-                  <span>Collected orders</span>
+                <article className="adm-stat is-gold">
+                  <span>Collected</span>
                   <strong>{counts.collected}</strong>
                   <small>Completed in store</small>
                 </article>
-                <article className="sb-admin-stat">
-                  <span>Catalogue designs</span>
+                <article className="adm-stat is-ink">
+                  <span>Catalogue Designs</span>
                   <strong>{counts.totalDesigns}</strong>
                   <small>Across {collections.length} collections</small>
                 </article>
               </section>
 
-              <div className="sb-admin-grid">
-                <section className="sb-admin-panel">
-                  <div className="sb-admin-panel-head">
+              <div className="adm-dashboard-grid">
+                <section className="adm-card">
+                  <div className="adm-card-head">
                     <div>
                       <h2>Recent Pickup Orders</h2>
-                      <p>Update status as embroidery &amp; tailoring progress</p>
+                      <p>Change status as work progresses</p>
                     </div>
-                    <Link href="/admin/orders" className="sb-admin-link">All orders →</Link>
+                    <Link href="/admin/orders" className="adm-text-link">View all →</Link>
                   </div>
 
-                  <div className="sb-admin-list">
-                    {orders.slice(0, 4).map(order => (
-                      <article className="sb-admin-order-row" key={order.id}>
-                        <div className="sb-admin-order-meta">
-                          <strong>{order.id} · {order.client}</strong>
-                          <span>{order.design} — {order.notes}</span>
+                  <div className="adm-order-list">
+                    {orders.slice(0, 5).map(order => (
+                      <article className="adm-order-item" key={order.id}>
+                        <div className="adm-order-info">
+                          <div className="adm-order-top">
+                            <strong>{order.id}</strong>
+                            <span className="adm-order-client">{order.client}</span>
+                            <small>{order.date}</small>
+                          </div>
+                          <p className="adm-order-design">{order.design}</p>
+                          <p className="adm-order-notes">{order.notes}</p>
                         </div>
                         <select
                           aria-label={`Status for ${order.id}`}
-                          className={`sb-status-select is-${statusTone(order.status)}`}
+                          className={`adm-status is-${statusSlug(order.status)}`}
                           value={order.status}
                           onChange={event => updateOrderStatus(order.id, event.target.value)}
                         >
@@ -363,34 +382,44 @@ export default function AdminWorkspace({ section = 'overview' }) {
                   </div>
                 </section>
 
-                <section className="sb-admin-panel">
-                  <div className="sb-admin-panel-head">
+                <section className="adm-card">
+                  <div className="adm-card-head">
                     <div>
                       <h2>Collections</h2>
-                      <p>Live storefront distribution</p>
+                      <p>Designs live on your storefront</p>
                     </div>
-                    <Link href="/admin/designs" className="sb-admin-link">Manage →</Link>
+                    <Link href="/admin/designs" className="adm-text-link">Manage →</Link>
                   </div>
 
-                  <div className="sb-admin-collection-summary">
+                  <div className="adm-col-bars">
                     {collections.map(name => {
                       const count = designs.filter(item => item.category === name).length;
+                      const pct = designs.length ? Math.round((count / designs.length) * 100) : 0;
                       return (
-                        <div className="sb-collection-row" key={name}>
-                          <span>{name}</span>
-                          <strong>{count} designs</strong>
+                        <div className="adm-col-bar-row" key={name}>
+                          <div className="adm-col-bar-meta">
+                            <span>{name}</span>
+                            <strong>{count}</strong>
+                          </div>
+                          <div className="adm-col-track">
+                            <span style={{ width: `${Math.max(pct, 6)}%` }} />
+                          </div>
                         </div>
                       );
                     })}
                   </div>
 
-                  <div className="sb-admin-callout">
-                    <strong>Launch status</strong>
-                    <p>
-                      Address confirmed: {storeSettings.address.confirmed ? 'Yes' : 'Pending'} ·
-                      Phone confirmed: {storeSettings.phone.confirmed ? 'Yes' : 'Pending'}
-                    </p>
-                    <Link href="/admin/settings" className="sb-admin-link">Review boutique details →</Link>
+                  <div className="adm-launch-box">
+                    <h3>Store Verification</h3>
+                    <div className="adm-status-pills">
+                      <span className={storeSettings.address.confirmed ? 'is-ok' : 'is-pending'}>
+                        Address: {storeSettings.address.confirmed ? 'Confirmed' : 'Pending'}
+                      </span>
+                      <span className={storeSettings.phone.confirmed ? 'is-ok' : 'is-pending'}>
+                        Phone: {storeSettings.phone.confirmed ? 'Confirmed' : 'Pending'}
+                      </span>
+                    </div>
+                    <Link href="/admin/settings" className="adm-text-link">Review boutique details →</Link>
                   </div>
                 </section>
               </div>
@@ -398,63 +427,65 @@ export default function AdminWorkspace({ section = 'overview' }) {
           )}
 
           {activeTab === 'orders' && (
-            <section className="sb-admin-panel">
-              <div className="sb-admin-tabs" role="tablist" aria-label="Filter orders by status">
-                {['All', ...orderStatuses].map(tab => (
-                  <button
-                    key={tab}
-                    type="button"
-                    role="tab"
-                    aria-selected={orderFilter === tab}
-                    className={orderFilter === tab ? 'is-active' : ''}
-                    onClick={() => setOrderFilter(tab)}
-                  >
-                    {tab}
-                  </button>
-                ))}
+            <section className="adm-card">
+              <div className="adm-filter-tabs" role="tablist" aria-label="Order status filter">
+                {['All', ...orderStatuses].map(tab => {
+                  const tabCount = tab === 'All' ? orders.length : orders.filter(o => o.status === tab).length;
+                  return (
+                    <button
+                      key={tab}
+                      type="button"
+                      role="tab"
+                      aria-selected={orderFilter === tab}
+                      className={orderFilter === tab ? 'is-active' : ''}
+                      onClick={() => setOrderFilter(tab)}
+                    >
+                      {tab} ({tabCount})
+                    </button>
+                  );
+                })}
               </div>
 
-              <div className="sb-admin-table-wrap">
-                <table className="sb-admin-table">
-                  <thead>
-                    <tr>
-                      <th>Order</th>
-                      <th>Client</th>
-                      <th>Design &amp; Notes</th>
-                      <th>Contact</th>
-                      <th>Status</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {filteredOrders.length ? filteredOrders.map(order => (
-                      <tr key={order.id}>
-                        <td><strong>{order.id}</strong><small>{order.date}</small></td>
-                        <td>{order.client}</td>
-                        <td><strong>{order.design}</strong><small>{order.notes}</small></td>
-                        <td>{order.phone}</td>
-                        <td>
-                          <select
-                            aria-label={`Status for ${order.id}`}
-                            className={`sb-status-select is-${statusTone(order.status)}`}
-                            value={order.status}
-                            onChange={event => updateOrderStatus(order.id, event.target.value)}
-                          >
-                            {orderStatuses.map(status => <option key={status} value={status}>{status}</option>)}
-                          </select>
-                        </td>
-                      </tr>
-                    )) : (
-                      <tr><td colSpan={5} className="sb-admin-empty">No pickup orders match this filter.</td></tr>
-                    )}
-                  </tbody>
-                </table>
+              <div className="adm-order-list">
+                {filteredOrders.length ? filteredOrders.map(order => (
+                  <article className="adm-order-item" key={order.id}>
+                    <div className="adm-order-info">
+                      <div className="adm-order-top">
+                        <strong>{order.id}</strong>
+                        <span className="adm-order-client">{order.client}</span>
+                        <small>{order.date} · {order.phone}</small>
+                      </div>
+                      <p className="adm-order-design">{order.design}</p>
+                      <p className="adm-order-notes">{order.notes}</p>
+                    </div>
+                    <div className="adm-order-controls">
+                      <select
+                        aria-label={`Status for ${order.id}`}
+                        className={`adm-status is-${statusSlug(order.status)}`}
+                        value={order.status}
+                        onChange={event => updateOrderStatus(order.id, event.target.value)}
+                      >
+                        {orderStatuses.map(status => <option key={status} value={status}>{status}</option>)}
+                      </select>
+                      <button
+                        type="button"
+                        className="adm-danger-link"
+                        onClick={() => deleteOrder(order.id)}
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </article>
+                )) : (
+                  <p className="adm-empty">No pickup orders match this filter.</p>
+                )}
               </div>
             </section>
           )}
 
           {activeTab === 'designs' && (
-            <section className="sb-admin-panel">
-              <div className="sb-admin-tabs" role="tablist" aria-label="Filter designs by collection">
+            <section className="adm-card">
+              <div className="adm-filter-tabs" role="tablist" aria-label="Collection filter">
                 {['All', ...collections].map(cat => (
                   <button
                     key={cat}
@@ -469,57 +500,56 @@ export default function AdminWorkspace({ section = 'overview' }) {
                 ))}
               </div>
 
-              <div className="sb-admin-table-wrap">
-                <table className="sb-admin-table">
-                  <thead>
-                    <tr>
-                      <th>Photo</th>
-                      <th>Design</th>
-                      <th>Collection</th>
-                      <th>Work</th>
-                      <th>Fabric &amp; Color</th>
-                      <th>Order Type</th>
-                      <th>Action</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {filteredDesigns.length ? filteredDesigns.map(item => (
-                      <tr key={item.slug}>
-                        <td>
-                          <div className="sb-admin-thumb">
-                            {item.image ? <img src={item.image} alt={item.name} /> : <span>—</span>}
-                          </div>
-                        </td>
-                        <td>
-                          <Link href={`/products/${item.slug}`} className="sb-admin-item-link">{item.name}</Link>
-                        </td>
-                        <td>{item.category}</td>
-                        <td>{item.workType}</td>
-                        <td>{item.fabric} · {item.color}</td>
-                        <td><span className="sb-pill">{item.type}</span></td>
-                        <td>
+              {filteredDesigns.length ? (
+                <div className="adm-design-grid">
+                  {filteredDesigns.map(item => (
+                    <article className="adm-design-card" key={item.slug}>
+                      <div className="adm-design-media">
+                        {item.image ? (
+                          <img src={item.image} alt={item.name} loading="lazy" />
+                        ) : (
+                          <div className="adm-photo-empty"><span>No photo yet</span></div>
+                        )}
+                        <span className="adm-design-tag">{item.type}</span>
+                      </div>
+
+                      <div className="adm-design-body">
+                        <p className="adm-design-cat">{item.category}</p>
+                        <h3>{item.name}</h3>
+                        <p className="adm-design-meta">{item.workType} · {item.fabric} · {item.color}</p>
+
+                        <div className="adm-design-actions">
+                          <label className="adm-upload-btn">
+                            {item.image ? 'Change photo' : 'Add photo'}
+                            <input
+                              type="file"
+                              accept="image/*"
+                              onChange={event => handleCardPhotoUpload(item.slug, item.name, event)}
+                            />
+                          </label>
+                          <Link href={`/products/${item.slug}`} className="adm-view-link">View</Link>
                           <button
                             type="button"
-                            className="sb-admin-text-btn"
+                            className="adm-danger-link"
                             onClick={() => removeDesign(item.slug, item.name)}
                           >
                             Remove
                           </button>
-                        </td>
-                      </tr>
-                    )) : (
-                      <tr><td colSpan={6} className="sb-admin-empty">No designs match your search.</td></tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
+                        </div>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              ) : (
+                <p className="adm-empty">No designs match your search or collection filter.</p>
+              )}
             </section>
           )}
 
           {activeTab === 'settings' && (
-            <section className="sb-admin-panel sb-settings-panel">
-              <form className="sb-admin-form" onSubmit={saveBoutiqueSettings}>
-                <div className="sb-form-grid">
+            <section className="adm-card adm-settings-card">
+              <form className="adm-form" onSubmit={saveBoutiqueSettings}>
+                <div className="adm-form-grid">
                   <label>
                     <span>Boutique Name</span>
                     <input
@@ -539,14 +569,14 @@ export default function AdminWorkspace({ section = 'overview' }) {
                 </div>
 
                 <label>
-                  <span>Street Address</span>
+                  <span>Street Address ({storeSettings.address.confirmed ? 'Confirmed' : 'Pending confirmation'})</span>
                   <input
                     value={boutiqueForm.street}
                     onChange={e => setBoutiqueForm(f => ({ ...f, street: e.target.value }))}
                   />
                 </label>
 
-                <div className="sb-form-grid">
+                <div className="adm-form-grid">
                   <label>
                     <span>Area &amp; City</span>
                     <input
@@ -555,7 +585,7 @@ export default function AdminWorkspace({ section = 'overview' }) {
                     />
                   </label>
                   <label>
-                    <span>Phone / WhatsApp ({storeSettings.phone.confirmed ? 'Confirmed' : 'Unconfirmed'})</span>
+                    <span>Phone / WhatsApp ({storeSettings.phone.confirmed ? 'Confirmed' : 'Pending'})</span>
                     <input
                       value={boutiqueForm.phone}
                       placeholder="Add verified store phone"
@@ -565,20 +595,20 @@ export default function AdminWorkspace({ section = 'overview' }) {
                 </div>
 
                 <label>
-                  <span>Opening Hours ({storeSettings.openingHours.confirmed ? 'Confirmed' : 'Unconfirmed'})</span>
+                  <span>Opening Hours ({storeSettings.openingHours.confirmed ? 'Confirmed' : 'Pending'})</span>
                   <input
                     value={boutiqueForm.hours}
                     onChange={e => setBoutiqueForm(f => ({ ...f, hours: e.target.value }))}
                   />
                 </label>
 
-                <p className="sb-admin-note">
-                  Note: Pickup-only mode is active. Live storefront contact details remain hidden until confirmed in <code>client/app/storeSettings.js</code>.
+                <p className="adm-info-banner">
+                  Pickup-only mode is active. Live storefront contact details remain hidden until confirmed in <code>client/app/storeSettings.js</code>.
                 </p>
 
-                <div className="sb-form-actions">
-                  <button type="submit" className="sb-admin-primary-btn">Save preview</button>
-                  <Link href="/stores" className="sb-admin-ghost-btn">View Store Pickup Page</Link>
+                <div className="adm-form-actions">
+                  <button type="submit" className="adm-btn-primary">Save Preview</button>
+                  <Link href="/stores" className="adm-btn-secondary">Open Pickup Page</Link>
                 </div>
               </form>
             </section>
@@ -587,33 +617,33 @@ export default function AdminWorkspace({ section = 'overview' }) {
       </div>
 
       {orderModalOpen && (
-        <div className="sb-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="new-order-title">
-          <form className="sb-modal" onSubmit={addOrder}>
-            <div className="sb-modal-head">
-              <h2 id="new-order-title">New Pickup Order</h2>
+        <div className="adm-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="adm-order-title">
+          <form className="adm-modal" onSubmit={addOrder}>
+            <div className="adm-modal-head">
+              <h2 id="adm-order-title">New Pickup Order</h2>
               <button type="button" onClick={() => setOrderModalOpen(false)} aria-label="Close">×</button>
             </div>
             <label><span>Client Name</span><input name="client" required autoFocus /></label>
             <label><span>Phone (optional)</span><input name="phone" type="tel" /></label>
             <label><span>Design</span><input name="design" placeholder="e.g. Bridal Maggam Blouse" required /></label>
             <label><span>Measurement &amp; Embroidery Notes</span><textarea name="notes" rows={3} placeholder="Color, sleeve length, pickup date..." /></label>
-            <div className="sb-modal-actions">
-              <button type="button" className="sb-admin-ghost-btn" onClick={() => setOrderModalOpen(false)}>Cancel</button>
-              <button type="submit" className="sb-admin-primary-btn">Save Order</button>
+            <div className="adm-modal-actions">
+              <button type="button" className="adm-btn-secondary" onClick={() => setOrderModalOpen(false)}>Cancel</button>
+              <button type="submit" className="adm-btn-primary">Save Order</button>
             </div>
           </form>
         </div>
       )}
 
       {designModalOpen && (
-        <div className="sb-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="new-design-title">
-          <form className="sb-modal" onSubmit={addDesign}>
-            <div className="sb-modal-head">
-              <h2 id="new-design-title">Add Catalogue Design</h2>
-              <button type="button" onClick={() => setDesignModalOpen(false)} aria-label="Close">×</button>
+        <div className="adm-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="adm-design-title">
+          <form className="adm-modal" onSubmit={addDesign}>
+            <div className="adm-modal-head">
+              <h2 id="adm-design-title">Add Catalogue Design</h2>
+              <button type="button" onClick={() => { setDesignImagePreview(''); setDesignModalOpen(false); }} aria-label="Close">×</button>
             </div>
             <label><span>Design Name</span><input name="name" placeholder="e.g. Bridal Zardosi Blouse" required autoFocus /></label>
-            <div className="sb-form-grid">
+            <div className="adm-form-grid">
               <label>
                 <span>Collection</span>
                 <select name="category">
@@ -631,7 +661,7 @@ export default function AdminWorkspace({ section = 'overview' }) {
                 </select>
               </label>
             </div>
-            <div className="sb-form-grid">
+            <div className="adm-form-grid">
               <label><span>Fabric</span><input name="fabric" defaultValue="Silk" /></label>
               <label><span>Color</span><input name="color" defaultValue="Maroon" /></label>
             </div>
@@ -644,26 +674,26 @@ export default function AdminWorkspace({ section = 'overview' }) {
             </label>
             <label>
               <span>Design Photo (optional)</span>
-              <input type="file" accept="image/*" onChange={handleDesignPhoto} />
+              <input type="file" accept="image/*" onChange={handleNewDesignPhoto} />
             </label>
             <label>
               <span>Or Photo URL (optional)</span>
               <input name="imageUrl" type="url" placeholder="https://..." />
             </label>
             {designImagePreview && (
-              <div className="sb-modal-photo-preview">
+              <div className="adm-photo-preview">
                 <img src={designImagePreview} alt="Design preview" />
               </div>
             )}
-            <div className="sb-modal-actions">
-              <button type="button" className="sb-admin-ghost-btn" onClick={() => { setDesignImagePreview(''); setDesignModalOpen(false); }}>Cancel</button>
-              <button type="submit" className="sb-admin-primary-btn">Add Design</button>
+            <div className="adm-modal-actions">
+              <button type="button" className="adm-btn-secondary" onClick={() => { setDesignImagePreview(''); setDesignModalOpen(false); }}>Cancel</button>
+              <button type="submit" className="adm-btn-primary">Add Design</button>
             </div>
           </form>
         </div>
       )}
 
-      {notice && <div className="sb-admin-toast" role="status">{notice}</div>}
+      {notice && <div className="adm-toast" role="status">{notice}</div>}
     </div>
   );
 }

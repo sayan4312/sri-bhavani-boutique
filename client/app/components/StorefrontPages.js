@@ -23,102 +23,141 @@ function StoreHeader() {
 }
 
 function DesignPhoto({ product, className = '' }) {
-  return <div className={`sb-photo-placeholder ${className}`}>
-    {product?.image ? <img src={product.image} alt={product.name} loading="lazy" /> : <span>Photo coming soon</span>}
-  </div>;
+  return (
+    <div className={`sb-photo-placeholder ${className}`}>
+      {product?.image ? <img src={product.image} alt={product.name} loading="lazy" /> : <span>Photo coming soon</span>}
+    </div>
+  );
 }
 
 function ProductCard({ product, onToggle, saved = false }) {
-  return <article className="listing-product sb-listing-card">
-    <Link href={`/products/${product.slug}`} className="listing-product-link">
-      <DesignPhoto product={product} />
-      <p className="listing-category">{product.category}</p>
-      <h3>{product.name}</h3>
-      <p className="sb-listing-meta">{product.workType} · {product.fabric} · {product.color}</p>
-      <div className="sb-listing-footer">
-        <span className="product-type-tag">{product.type}</span>
-        <span className="sb-listing-price">{money(product.price)}</span>
+  return (
+    <article className="cat-card">
+      <div className="cat-card-media">
+        <Link href={`/products/${product.slug}`} className="cat-card-media-link" aria-label={product.name}>
+          {product?.image ? (
+            <img src={product.image} alt={product.name} loading="lazy" />
+          ) : (
+            <div className="cat-photo-empty">
+              <span>Photo coming soon</span>
+            </div>
+          )}
+        </Link>
+        <span className="cat-card-badge">{product.type}</span>
+        {onToggle && (
+          <button
+            className={`cat-card-save ${saved ? 'is-saved' : ''}`}
+            type="button"
+            onClick={() => onToggle(product)}
+            aria-pressed={saved}
+            aria-label={`${saved ? 'Remove' : 'Add'} ${product.name} ${saved ? 'from' : 'to'} wishlist`}
+          >
+            {saved ? '♥' : '♡'}
+          </button>
+        )}
       </div>
-    </Link>
-    {onToggle && <button className={`listing-save ${saved ? 'is-saved' : ''}`} type="button" onClick={() => onToggle(product)} aria-pressed={saved} aria-label={`${saved ? 'Remove' : 'Add'} ${product.name} ${saved ? 'from' : 'to'} wishlist`}>{saved ? '♥' : '♡'}</button>}
-  </article>;
+      <Link href={`/products/${product.slug}`} className="cat-card-body">
+        <p className="cat-card-cat">{product.category}</p>
+        <h3>{product.name}</h3>
+        <p className="cat-card-meta">{product.workType} · {product.fabric} · {product.color}</p>
+        <div className="cat-card-footer">
+          <span className="cat-card-price">{money(product.price)}</span>
+          <span className="cat-card-cta">View →</span>
+        </div>
+      </Link>
+    </article>
+  );
 }
 
-function SearchSuggestions({ open, query, suggestions, correction, recentSearches, popularSearches, rememberSearch, close }) {
+const colorSwatches = {
+  Maroon: '#6B1E2E',
+  Emerald: '#1F4D45',
+  Gold: '#B08D57',
+  Red: '#A52A2A',
+  Blush: '#D9A5A1',
+  Green: '#4E6A50',
+  Blue: '#486B91',
+  Purple: '#70527D'
+};
+
+function CatalogueFilterDrawer({ open, onClose, filters, setFilters, clearFilters, categories, workTypes, fabrics, colors, occasions, ages, resultCount }) {
   if (!open) return null;
-  return <div className="search-suggestions">
-    {suggestions.length > 0 && <><p className="eyebrow dark-eyebrow">Designs</p>{suggestions.map(product => <button type="button" key={product.slug} onClick={() => rememberSearch(product.name)}><span>{product.name}<small>{product.category} · {product.workType}</small></span></button>)}</>}
-    {correction && <p className="did-you-mean">Did you mean <button type="button" onClick={() => rememberSearch(correction)}>{correction}</button>?</p>}
-    {query.trim().length < 2 && <><p className="eyebrow dark-eyebrow">{recentSearches.length ? 'Recent searches' : 'Popular searches'}</p>{(recentSearches.length ? recentSearches : popularSearches).map(term => <button className="search-suggestion-term" type="button" key={term} onClick={() => rememberSearch(term)}>{term}</button>)}</>}
-    <button className="search-suggestions-close" type="button" onClick={close}>Close suggestions</button>
-  </div>;
-}
+  const field = (key, label, options) => (
+    <label className="cat-filter-field" key={key}>
+      <span>{label}</span>
+      <select
+        value={filters[key]}
+        onChange={event => setFilters(current => ({ ...current, [key]: event.target.value }))}
+      >
+        <option value="">All {label.toLowerCase()}</option>
+        {options.map(option => <option key={option} value={option}>{option}</option>)}
+      </select>
+    </label>
+  );
 
-function SearchBar({ query, setQuery, searchInput, suggestionsOpen, setSuggestionsOpen, rememberSearch, suggestions, correction, recentSearches }) {
-  return <div className="catalog-search">
-    <form className="catalog-search-form" role="search" onSubmit={event => { event.preventDefault(); rememberSearch(query); }}>
-      <label className="sr-only" htmlFor="catalog-search-input">Search designs</label>
-      <input id="catalog-search-input" ref={searchInput} value={query} onFocus={() => setSuggestionsOpen(true)} onChange={event => { setQuery(event.target.value); setSuggestionsOpen(true); }} placeholder="Search blouse, maggam, pattu lehenga..." autoComplete="off"/>
-      {query && <button type="button" onClick={() => { setQuery(''); searchInput.current?.focus(); }} aria-label="Clear search">×</button>}
-      <button type="submit" className="catalog-search-submit">Search</button>
-    </form>
-    <SearchSuggestions open={suggestionsOpen} query={query} suggestions={suggestions} correction={correction} recentSearches={recentSearches} popularSearches={popularSearches} rememberSearch={rememberSearch} close={() => setSuggestionsOpen(false)}/>
-  </div>;
-}
+  return (
+    <div className="cat-drawer-backdrop" onClick={onClose}>
+      <aside className="cat-drawer" role="dialog" aria-modal="true" aria-label="Filter designs" onClick={event => event.stopPropagation()}>
+        <div className="cat-drawer-head">
+          <div>
+            <p className="cat-drawer-eyebrow">Refine Catalogue</p>
+            <h2>Filter Designs</h2>
+          </div>
+          <button type="button" className="cat-drawer-close" aria-label="Close filters" onClick={onClose}>×</button>
+        </div>
 
-function QuickFilterChips({ filters, onToggle, openFilters }) {
-  const chips = [
-    ['work', 'Maggam work', 'Maggam'],
-    ['work', 'Zardosi work', 'Zardosi'],
-    ['work', 'Hand embroidery', 'Hand embroidery'],
-    ['work', 'Computer embroidery', 'Computer embroidery'],
-    ['fabric', 'Silk', 'Silk'],
-    ['fabric', 'Pattu silk', 'Pattu silk'],
-    ['color', 'Maroon', 'Maroon'],
-    ['color', 'Emerald', 'Emerald']
-  ];
-  return <div className="quick-filter-row" aria-label="Quick filters">
-    {chips.map(([key, value, label]) => <button type="button" key={label} aria-pressed={filters[key] === value} className={filters[key] === value ? 'active' : ''} onClick={() => onToggle(key, value)}>{label}</button>)}
-    <button type="button" className="quick-filter-more" aria-expanded={openFilters} onClick={openFilters}>All filters</button>
-  </div>;
-}
+        <div className="cat-drawer-body">
+          {field('category', 'Collection', categories)}
+          {field('work', 'Work type', workTypes)}
+          {field('fabric', 'Fabric', fabrics)}
+          <div className="cat-filter-field">
+            <span>Color</span>
+            <div className="cat-color-grid">
+              {colors.map(color => (
+                <button
+                  type="button"
+                  key={color}
+                  aria-pressed={filters.color === color}
+                  className={filters.color === color ? 'is-active' : ''}
+                  onClick={() => setFilters(current => ({ ...current, color: current.color === color ? '' : color }))}
+                >
+                  <i style={{ backgroundColor: colorSwatches[color] || '#B08D57' }} aria-hidden="true" />
+                  {color}
+                </button>
+              ))}
+            </div>
+          </div>
+          {field('occasion', 'Occasion', occasions)}
+          {ages.length > 0 && field('age', 'Kids age', ages)}
+        </div>
 
-function ProductGrid({ items, wishlist, onToggle }) {
-  return <div className="listing-grid">{items.map(item => <ProductCard key={item.slug} product={item} onToggle={onToggle} saved={wishlist.some(saved => saved.slug === item.slug)}/>)}</div>;
-}
-
-function CatalogueFilterSheet({ open, onClose, filters, setFilters, clearFilters, categories, workTypes, fabrics, colors, occasions, ages, resultCount }) {
-  if (!open) return null;
-  return <div className="filter-drawer-backdrop" onClick={onClose}><aside className="filter-drawer catalogue-filter-sheet" role="dialog" aria-modal="true" aria-label="Filter designs" onClick={event => event.stopPropagation()}>
-    <button className="modal-close" type="button" aria-label="Close filters" onClick={onClose}>×</button>
-    <p className="eyebrow dark-eyebrow">Refine your edit</p><h2>Filter designs</h2>
-    <FilterFields filters={filters} setFilters={setFilters} categories={categories} workTypes={workTypes} fabrics={fabrics} colors={colors} occasions={occasions} ages={ages}/>
-    <p className="filter-price-note">Prices are confirmed by the boutique. No unverified price ranges are shown.</p>
-    <div className="filter-drawer-actions"><button className="text-button" type="button" onClick={clearFilters}>Clear all</button><button className="solid-button" type="button" onClick={onClose}>Show {resultCount} designs</button></div>
-  </aside></div>;
+        <div className="cat-drawer-foot">
+          <button type="button" className="cat-btn-ghost" onClick={clearFilters}>Clear all</button>
+          <button type="button" className="cat-btn-primary" onClick={onClose}>Show {resultCount} designs</button>
+        </div>
+      </aside>
+    </div>
+  );
 }
 
 function ProductListing({ category = 'New Arrivals', initialQuery = '' }) {
   const [products] = useCatalogDesigns();
   const [query, setQuery] = useState(initialQuery);
   const [debouncedQuery, setDebouncedQuery] = useState(initialQuery);
-  const [suggestionsOpen, setSuggestionsOpen] = useState(false);
-  const [recentSearches, setRecentSearches] = useState([]);
   const [filterOpen, setFilterOpen] = useState(false);
   const [sort, setSort] = useState('newest');
-  const [visibleCount, setVisibleCount] = useState(16);
+  const [visibleCount, setVisibleCount] = useState(18);
   const [filters, setFilters] = useState({ category: '', work: '', fabric: '', color: '', occasion: '', age: '', type: '' });
   const [wishlist, setWishlist] = useStoredItems(WISHLIST_KEY);
-  const searchInput = useRef(null);
   const loadMoreRef = useRef(null);
   const hasRestoredUrl = useRef(false);
 
   useEffect(() => {
     try {
-      setRecentSearches(JSON.parse(localStorage.getItem('boutique-recent-searches') || '[]').slice(0, 5));
       const params = new URLSearchParams(window.location.search);
-      setQuery(params.get('q') || initialQuery);
-      setDebouncedQuery(params.get('q') || initialQuery);
+      const q = params.get('q') || initialQuery;
+      setQuery(q);
+      setDebouncedQuery(q);
       setFilters(current => ({
         ...current,
         category: params.get('category') || '',
@@ -133,14 +172,10 @@ function ProductListing({ category = 'New Arrivals', initialQuery = '' }) {
     } finally {
       hasRestoredUrl.current = true;
     }
-    if (window.history.state?.catalogScrollY) window.scrollTo(0, window.history.state.catalogScrollY);
-    const saveScroll = () => window.history.replaceState({ ...window.history.state, catalogScrollY: window.scrollY }, '');
-    window.addEventListener('scroll', saveScroll, { passive: true });
-    return () => window.removeEventListener('scroll', saveScroll);
   }, [initialQuery]);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setDebouncedQuery(query), 180);
+    const timer = window.setTimeout(() => setDebouncedQuery(query), 150);
     return () => window.clearTimeout(timer);
   }, [query]);
 
@@ -154,8 +189,14 @@ function ProductListing({ category = 'New Arrivals', initialQuery = '' }) {
     window.history.replaceState({ ...window.history.state }, '', `${window.location.pathname}${suffix ? `?${suffix}` : ''}`);
   }, [query, filters, sort]);
 
-  const searchMatches = useMemo(() => debouncedQuery ? searchProducts(debouncedQuery, products) : products, [debouncedQuery, products]);
+  useEffect(() => {
+    document.body.style.overflow = filterOpen ? 'hidden' : '';
+    return () => { document.body.style.overflow = ''; };
+  }, [filterOpen]);
+
+  const searchMatches = useMemo(() => (debouncedQuery ? searchProducts(debouncedQuery, products) : products), [debouncedQuery, products]);
   const correction = useMemo(() => suggestCorrection(debouncedQuery, products), [debouncedQuery, products]);
+
   const filteredProducts = useMemo(() => {
     const categoryProducts = category === 'New Arrivals'
       ? searchMatches
@@ -174,24 +215,6 @@ function ProductListing({ category = 'New Arrivals', initialQuery = '' }) {
     return result;
   }, [category, searchMatches, filters, sort]);
 
-  const relatedProducts = useMemo(() => {
-    if (!debouncedQuery || !searchMatches.length) return [];
-    const first = searchMatches[0];
-    const included = new Set(filteredProducts.map(product => product.slug));
-    return products
-      .filter(product => !included.has(product.slug))
-      .map(product => ({
-        product,
-        score: Number(product.category === first.category) * 4 +
-          Number(product.workType === first.workType) * 3 +
-          Number(product.color === first.color) * 2 +
-          Number(product.occasion === first.occasion)
-      }))
-      .sort((a, b) => b.score - a.score)
-      .slice(0, 8)
-      .map(result => result.product);
-  }, [debouncedQuery, searchMatches, filteredProducts]);
-
   useEffect(() => {
     if (!loadMoreRef.current || visibleCount >= filteredProducts.length) return undefined;
     const observer = new IntersectionObserver(entries => {
@@ -201,20 +224,7 @@ function ProductListing({ category = 'New Arrivals', initialQuery = '' }) {
     return () => observer.disconnect();
   }, [visibleCount, filteredProducts.length]);
 
-  useEffect(() => setVisibleCount(16), [debouncedQuery, filters, category]);
-
-  function rememberSearch(value) {
-    const search = value.trim();
-    setQuery(search);
-    setDebouncedQuery(search);
-    setSuggestionsOpen(false);
-    if (!search) return;
-    setRecentSearches(current => {
-      const next = [search, ...current.filter(item => item.toLowerCase() !== search.toLowerCase())].slice(0, 5);
-      localStorage.setItem('boutique-recent-searches', JSON.stringify(next));
-      return next;
-    });
-  }
+  useEffect(() => setVisibleCount(18), [debouncedQuery, filters, category]);
 
   function toggleQuickFilter(key, value) {
     setFilters(current => ({ ...current, [key]: current[key] === value ? '' : value }));
@@ -226,13 +236,12 @@ function ProductListing({ category = 'New Arrivals', initialQuery = '' }) {
   }
 
   function toggleWishlist(product) {
-    setWishlist(items => items.some(item => item.slug === product.slug)
+    setWishlist(items => (items.some(item => item.slug === product.slug)
       ? items.filter(item => item.slug !== product.slug)
-      : [...items, product]);
+      : [...items, product]));
   }
 
   const activeFilters = Object.entries(filters).filter(([, value]) => Boolean(value));
-  const suggestionMatches = query.trim().length >= 2 ? searchProducts(query, products).slice(0, 5) : [];
   const categories = [...new Set(products.map(product => product.category))];
   const workTypes = [...new Set(products.map(product => product.workType))];
   const fabrics = [...new Set(products.map(product => product.fabric))];
@@ -241,57 +250,194 @@ function ProductListing({ category = 'New Arrivals', initialQuery = '' }) {
   const ages = [...new Set(products.flatMap(product => product.age))];
   const visibleProducts = filteredProducts.slice(0, visibleCount);
 
-  return <><StoreHeader/><main className="store-page catalogue-page">
-    <p className="breadcrumbs"><Link href="/">Home</Link> / <Link href="/collections/new-arrivals">Shop</Link> / {category}</p>
-    <SearchBar query={query} setQuery={setQuery} searchInput={searchInput} suggestionsOpen={suggestionsOpen} setSuggestionsOpen={setSuggestionsOpen} rememberSearch={rememberSearch} suggestions={suggestionMatches} correction={correction} recentSearches={recentSearches}/>
-    <QuickFilterChips filters={filters} onToggle={toggleQuickFilter} openFilters={() => setFilterOpen(true)}/>
-    <div className="listing-heading">
-      <div><p className="eyebrow dark-eyebrow">{debouncedQuery ? `Search results for “${debouncedQuery}”` : 'Sri Bhavani designs'}</p><h1>{category === 'New Arrivals' ? 'Shop designs' : category}</h1></div>
-      <span>{filteredProducts.length} designs</span>
-    </div>
-    {activeFilters.length > 0 && <div className="active-filter-chips">{activeFilters.map(([key, value]) => <button type="button" key={key} onClick={() => toggleQuickFilter(key, value)}>{value} ×</button>)}<button type="button" onClick={clearFilters}>Clear all</button></div>}
-    <div className="catalogue-layout">
-      <aside className="catalogue-filter-sidebar" aria-label="Filter designs">
-        <h2>Filter designs</h2>
-        <FilterFields filters={filters} setFilters={setFilters} categories={categories} workTypes={workTypes} fabrics={fabrics} colors={colors} occasions={occasions} ages={ages}/>
-      </aside>
-      <section className="catalogue-results" aria-live="polite">
-        <div className="listing-toolbar sb-listing-toolbar">
-          <button type="button" aria-expanded={filterOpen} onClick={() => setFilterOpen(true)}>Filter{activeFilters.length ? ` · ${activeFilters.length}` : ''}</button>
-          <label>Sort <select value={sort} onChange={event => setSort(event.target.value)}><option value="newest">Featured</option><option value="name">Name (A–Z)</option><option value="name-desc">Name (Z–A)</option></select></label>
-        </div>
-        {correction && filteredProducts.length === 0 && <p className="did-you-mean">Did you mean <button type="button" onClick={() => rememberSearch(correction)}>{correction}</button>?</p>}
-        {visibleProducts.length ? <ProductGrid items={visibleProducts} wishlist={wishlist} onToggle={toggleWishlist}/> : <div className="empty-state"><h2>No designs found just yet.</h2><p>Try a different search or clear your filters. We are happy to help you find a style.</p><a className="outline-button" href={storeSettings.instagramUrl} target="_blank" rel="noreferrer">Send us a photo on Instagram</a><button className="text-button detail-link" type="button" onClick={() => { setQuery(''); setDebouncedQuery(''); clearFilters(); }}>Clear search and filters</button></div>}
-        <div ref={loadMoreRef} aria-hidden="true"/>
-        {filteredProducts.length > visibleCount && <button className="load-more-button" type="button" onClick={() => setVisibleCount(count => Math.min(count + 12, filteredProducts.length))}>Load more · Showing {visibleCount} of {filteredProducts.length}</button>}
-      </section>
-    </div>
-    {relatedProducts.length > 0 && <section className="related-products"><div className="listing-heading"><div><p className="eyebrow dark-eyebrow">Similar work</p><h2>More designs you may like</h2></div></div><div className="listing-grid">{relatedProducts.map(item => <ProductCard key={item.slug} product={item} onToggle={toggleWishlist} saved={wishlist.some(saved => saved.slug === item.slug)}/>)}</div></section>}
-    <CatalogueFilterSheet open={filterOpen} onClose={() => setFilterOpen(false)} filters={filters} setFilters={setFilters} clearFilters={clearFilters} categories={categories} workTypes={workTypes} fabrics={fabrics} colors={colors} occasions={occasions} ages={ages} resultCount={filteredProducts.length}/>
-  </main></>;
-}
+  const quickChips = [
+    ['work', 'Maggam work', 'Maggam'],
+    ['work', 'Zardosi work', 'Zardosi'],
+    ['work', 'Hand embroidery', 'Hand embroidery'],
+    ['work', 'Computer embroidery', 'Computer embroidery'],
+    ['fabric', 'Silk', 'Silk'],
+    ['fabric', 'Pattu silk', 'Pattu silk'],
+    ['color', 'Maroon', 'Maroon'],
+    ['color', 'Emerald', 'Emerald']
+  ];
 
-const colorSwatches = {
-  Maroon: '#6B1E2E',
-  Emerald: '#1F4D45',
-  Gold: '#B08D57',
-  Red: '#A52A2A',
-  Blush: '#D9A5A1',
-  Green: '#4E6A50',
-  Blue: '#486B91',
-  Purple: '#70527D'
-};
+  const collectionNav = [
+    ['All Designs', '/collections/new-arrivals', 'New Arrivals'],
+    ['Bridal Blouses', '/collections/bridal-blouses', 'Bridal Blouses'],
+    ['Maggam & Embroidery', '/collections/maggam-hand-embroidery', 'Maggam & Hand Embroidery'],
+    ['Kids Lehengas', '/collections/kids-pattu-lehengas', "Kids' Pattu Lehengas"],
+    ['Designer Dresses', '/collections/designer-dresses', 'Designer Dresses'],
+    ['Everyday Blouses', '/collections/everyday-blouses', 'Everyday Blouses']
+  ];
 
-function FilterFields({ filters, setFilters, categories, workTypes, fabrics, colors, occasions, ages }) {
-  const field = (key, label, options) => <fieldset key={key}><legend>{label}</legend><select value={filters[key]} onChange={event => setFilters(current => ({ ...current, [key]: event.target.value }))}><option value="">All {label.toLowerCase()}</option>{options.map(option => <option key={option} value={option}>{option}</option>)}</select></fieldset>;
-  return <div className="catalogue-filter-fields">
-    {field('category', 'Category', categories)}
-    {field('work', 'Work type', workTypes)}
-    {field('fabric', 'Fabric', fabrics)}
-    <fieldset><legend>Color</legend><div className="catalogue-color-options">{colors.map(color => <button type="button" aria-label={`Filter by ${color}`} aria-pressed={filters.color === color} className={filters.color === color ? 'active' : ''} key={color} onClick={() => setFilters(current => ({ ...current, color: current.color === color ? '' : color }))}><span aria-hidden="true" style={{ backgroundColor: colorSwatches[color] || '#B08D57' }}/>{color}</button>)}</div></fieldset>
-    {field('occasion', 'Occasion', occasions)}
-    {field('age', 'Kids age', ages)}
-  </div>;
+  return (
+    <>
+      <StoreHeader />
+      <main className="cat-page">
+        <section className="cat-hero">
+          <div className="cat-container">
+            <p className="cat-breadcrumbs">
+              <Link href="/">Home</Link> / <Link href="/collections/new-arrivals">Catalogue</Link>
+              {category !== 'New Arrivals' && <> / <span>{category}</span></>}
+            </p>
+            <div className="cat-hero-row">
+              <div>
+                <p className="cat-eyebrow">Sri Bhavani Designer Boutique</p>
+                <h1>{debouncedQuery ? `Results for “${debouncedQuery}”` : category === 'New Arrivals' ? 'Design Catalogue' : category}</h1>
+              </div>
+              <span className="cat-count-badge">{filteredProducts.length} {filteredProducts.length === 1 ? 'design' : 'designs'}</span>
+            </div>
+
+            <nav className="cat-collection-tabs" aria-label="Collections">
+              {collectionNav.map(([label, href, match]) => (
+                <Link
+                  key={href}
+                  href={href}
+                  className={category === match ? 'is-active' : ''}
+                >
+                  {label}
+                </Link>
+              ))}
+            </nav>
+          </div>
+        </section>
+
+        <section className="cat-main cat-container">
+          <div className="cat-toolbar">
+            <div className="cat-search-box">
+              <label className="sr-only" htmlFor="cat-search-input">Search designs</label>
+              <input
+                id="cat-search-input"
+                type="search"
+                value={query}
+                onChange={event => setQuery(event.target.value)}
+                onKeyDown={event => { if (event.key === 'Enter') event.preventDefault(); }}
+                placeholder="Search blouse, maggam, zardosi, pattu lehenga, ravika..."
+                autoComplete="off"
+              />
+              {query && (
+                <button type="button" className="cat-search-clear" onClick={() => setQuery('')} aria-label="Clear search">
+                  Clear
+                </button>
+              )}
+            </div>
+
+            <div className="cat-toolbar-actions">
+              <button
+                type="button"
+                className={`cat-filter-btn ${activeFilters.length ? 'has-active' : ''}`}
+                aria-expanded={filterOpen}
+                onClick={() => setFilterOpen(true)}
+              >
+                Filters{activeFilters.length ? ` (${activeFilters.length})` : ''}
+              </button>
+              <label className="cat-sort-wrap">
+                <span>Sort</span>
+                <select value={sort} onChange={event => setSort(event.target.value)}>
+                  <option value="newest">Featured</option>
+                  <option value="name">Name (A–Z)</option>
+                  <option value="name-desc">Name (Z–A)</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <div className="cat-chips" aria-label="Quick filters">
+            {quickChips.map(([key, value, label]) => (
+              <button
+                type="button"
+                key={label}
+                aria-pressed={filters[key] === value}
+                className={filters[key] === value ? 'is-active' : ''}
+                onClick={() => toggleQuickFilter(key, value)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
+          {activeFilters.length > 0 && (
+            <div className="cat-active-filters">
+              {activeFilters.map(([key, value]) => (
+                <button type="button" key={key} onClick={() => toggleQuickFilter(key, value)}>
+                  {value} <span aria-hidden="true">×</span>
+                </button>
+              ))}
+              <button type="button" className="cat-clear-link" onClick={clearFilters}>Clear all</button>
+            </div>
+          )}
+
+          {correction && filteredProducts.length === 0 && (
+            <p className="cat-did-you-mean">
+              Did you mean{' '}
+              <button type="button" onClick={() => { setQuery(correction); setDebouncedQuery(correction); }}>
+                {correction}
+              </button>
+              ?
+            </p>
+          )}
+
+          <div aria-live="polite">
+            {visibleProducts.length ? (
+              <div className="cat-grid">
+                {visibleProducts.map(item => (
+                  <ProductCard
+                    key={item.slug}
+                    product={item}
+                    onToggle={toggleWishlist}
+                    saved={wishlist.some(saved => saved.slug === item.slug)}
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="cat-empty">
+                <h2>No matching designs found.</h2>
+                <p>Try clearing your filters or send us a reference photo on Instagram for a custom piece.</p>
+                <div className="cat-empty-actions">
+                  <button
+                    type="button"
+                    className="cat-btn-primary"
+                    onClick={() => { setQuery(''); setDebouncedQuery(''); clearFilters(); }}
+                  >
+                    Reset search &amp; filters
+                  </button>
+                  <a className="cat-btn-ghost" href={storeSettings.instagramUrl} target="_blank" rel="noreferrer">
+                    Message on Instagram
+                  </a>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div ref={loadMoreRef} aria-hidden="true" />
+          {filteredProducts.length > visibleCount && (
+            <button
+              className="cat-load-more"
+              type="button"
+              onClick={() => setVisibleCount(count => Math.min(count + 12, filteredProducts.length))}
+            >
+              Load more · Showing {visibleCount} of {filteredProducts.length}
+            </button>
+          )}
+        </section>
+
+        <CatalogueFilterDrawer
+          open={filterOpen}
+          onClose={() => setFilterOpen(false)}
+          filters={filters}
+          setFilters={setFilters}
+          clearFilters={clearFilters}
+          categories={categories}
+          workTypes={workTypes}
+          fabrics={fabrics}
+          colors={colors}
+          occasions={occasions}
+          ages={ages}
+          resultCount={filteredProducts.length}
+        />
+      </main>
+    </>
+  );
 }
 
 function DesignOverview({ product }) {
@@ -399,13 +545,13 @@ function OptionSelectors({ product, options, setOptions }) {
 }
 
 function RelatedProducts({ title, items }) {
-  return <section className="related-products"><div className="listing-heading"><div><p className="eyebrow dark-eyebrow">Explore more</p><h2>{title}</h2></div></div><div className="listing-grid">{items.map(item => <ProductCard key={`${title}-${item.slug}`} product={item}/>)}</div></section>;
+  return <section className="related-products"><div className="listing-heading"><div><p className="eyebrow dark-eyebrow">Explore more</p><h2>{title}</h2></div></div><div className="cat-grid">{items.map(item => <ProductCard key={`${title}-${item.slug}`} product={item}/>)}</div></section>;
 }
 
 function WishlistPage() {
   const [saved, setSaved] = useStoredItems(WISHLIST_KEY);
   function remove(product) { setSaved(items => items.filter(item => item.slug !== product.slug)); }
-  return <><StoreHeader /><main className="store-page"><p className="eyebrow dark-eyebrow">Your edit</p><h1>Wishlist</h1><p>{saved.length} pieces</p>{saved.length ? <div className="listing-grid">{saved.map(item => <div className="wishlist-item" key={item.slug}><ProductCard product={item} /><Link className="text-button detail-link" href={`/contact?design=${encodeURIComponent(item.slug)}`}>Request this design →</Link><button className="wishlist-remove" type="button" aria-label={`Remove ${item.name} from wishlist`} onClick={() => remove(item)}>×</button></div>)}</div> : <div className="empty-state"><h2>Your wishlist is empty.</h2><p>Save the pieces you love as you explore the collection.</p><p>Sign in to keep your edit across devices.</p><Link className="outline-button" href="/collections/new-arrivals">Discover the collection</Link><Link className="text-button detail-link" href="/login">Sign in</Link></div>}</main></>;
+  return <><StoreHeader /><main className="store-page"><p className="eyebrow dark-eyebrow">Your edit</p><h1>Wishlist</h1><p>{saved.length} pieces</p>{saved.length ? <div className="cat-grid">{saved.map(item => <div className="wishlist-item" key={item.slug}><ProductCard product={item} /><Link className="text-button detail-link" href={`/contact?design=${encodeURIComponent(item.slug)}`}>Request this design →</Link><button className="wishlist-remove" type="button" aria-label={`Remove ${item.name} from wishlist`} onClick={() => remove(item)}>×</button></div>)}</div> : <div className="empty-state"><h2>Your wishlist is empty.</h2><p>Save the pieces you love as you explore the collection.</p><p>Sign in to keep your edit across devices.</p><Link className="outline-button" href="/collections/new-arrivals">Discover the collection</Link><Link className="text-button detail-link" href="/login">Sign in</Link></div>}</main></>;
 }
 
 function CartPage() {
