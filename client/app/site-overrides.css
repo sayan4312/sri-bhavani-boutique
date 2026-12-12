@@ -896,7 +896,7 @@
     max-width: none;
     margin: -18px 0 0;
     padding: 0 20px calc(22px + env(safe-area-inset-bottom));
-    transform: translateY(-24px);
+    transform: translateY(-44px);
     background: transparent;
     text-align: center;
   }
