@@ -893,7 +893,7 @@
     width: 100%;
     max-width: none;
     margin: -18px 0 0;
-    padding: 8px 20px calc(22px + env(safe-area-inset-bottom));
+    padding: 0 20px calc(22px + env(safe-area-inset-bottom));
     transform: translateY(-24px);
     background: transparent;
     text-align: center;
@@ -990,7 +990,7 @@
     height: 100%;
     object-fit: cover;
     object-position: center top;
-    transform: translateY(44px);
+    transform: none;
   }
 
   .editorial {
