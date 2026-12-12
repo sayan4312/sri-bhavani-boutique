@@ -664,16 +664,14 @@ function ProductReviews({ slug, productName, onStatsChange }) {
   );
 }
 
-function ProductStickyActionBar({ product, requestUrl, isMadeToOrder, onAddToBag }) {
+function ProductStickyActionBar({ product, requestUrl, onAddToBag }) {
   return (
     <div className="product-sticky-bar">
       <span>{product.name} · {money(product.price)}</span>
-      {isMadeToOrder ? (
-        <Link className="solid-button" href={requestUrl}>Request this design</Link>
-      ) : (
-        <button type="button" className="solid-button" onClick={onAddToBag}>Add to bag</button>
-      )}
-      <a className="outline-button" href={storeSettings.instagramUrl} target="_blank" rel="noreferrer">Instagram</a>
+      <div className="product-sticky-actions">
+        <button type="button" className="sticky-btn-cart" onClick={onAddToBag}>Add to cart</button>
+        <Link className="sticky-btn-request" href={requestUrl}>Request this design</Link>
+      </div>
     </div>
   );
 }

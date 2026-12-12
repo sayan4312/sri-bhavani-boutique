@@ -6532,62 +6532,73 @@ button {
   color: #1E1918;
 }
 
-.product-sticky-bar .solid-button,
-.product-sticky-bar .outline-button {
-  flex: 0 0 auto;
-  width: auto;
-  min-height: 44px;
-  padding: 10px 22px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
-  white-space: nowrap;
+.product-sticky-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
 }
 
-.product-sticky-bar .solid-button {
-  background: #6B1E2E;
-  border: 1px solid #6B1E2E;
-  color: #FFFFFF;
-}
-
-.product-sticky-bar .solid-button:hover {
-  background: #531623;
-  border-color: #531623;
-}
-
-.product-sticky-bar .outline-button {
+.product-sticky-bar .sticky-btn-cart,
+.product-sticky-bar .sticky-btn-request {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid #CBBBA9;
+  min-height: 44px;
+  padding: 10px 20px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.product-sticky-bar .sticky-btn-cart {
+  border: 1px solid #1E1918;
   background: #FFFFFF;
   color: #1E1918;
 }
 
-.product-sticky-bar .outline-button:hover {
-  border-color: #1E1918;
-  background: #1E1918;
+.product-sticky-bar .sticky-btn-cart:hover {
+  background: #F4EFE8;
+}
+
+.product-sticky-bar .sticky-btn-request {
+  border: 1px solid #141212;
+  background: #141212;
   color: #FFFFFF;
+}
+
+.product-sticky-bar .sticky-btn-request:hover {
+  border-color: #2E2827;
+  background: #2E2827;
 }
 
 @media (max-width: 767px) {
   .product-sticky-bar {
-    gap: 10px;
-    padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
   }
 
   .product-sticky-bar > span {
     font-size: 12px;
   }
 
-  .product-sticky-bar .solid-button {
-    padding: 10px 14px;
-    font-size: 10.5px;
-    letter-spacing: 0.1em;
+  .product-sticky-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    width: 100%;
   }
 
-  .product-sticky-bar .outline-button {
-    display: none;
+  .product-sticky-bar .sticky-btn-cart,
+  .product-sticky-bar .sticky-btn-request {
+    width: 100%;
+    padding: 10px 10px;
+    font-size: 10px;
+    letter-spacing: 0.08em;
   }
 }
