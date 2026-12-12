@@ -969,6 +969,23 @@
     overflow: hidden;
   }
 
+  .hero .hero-media::before {
+    display: block;
+    position: absolute;
+    z-index: 1;
+    inset: 0 0 auto 0;
+    height: 110px;
+    background: linear-gradient(
+      to bottom,
+      #181213 0%,
+      #181213 42%,
+      rgba(24, 18, 19, 0.72) 72%,
+      rgba(24, 18, 19, 0) 100%
+    );
+    content: "";
+    pointer-events: none;
+  }
+
   .hero .hero-media::after {
     display: block;
     position: absolute;
@@ -990,7 +1007,7 @@
     height: 100%;
     object-fit: cover;
     object-position: center top;
-    transform: translateY(26px);
+    transform: translateY(52px);
   }
 
   .editorial {
