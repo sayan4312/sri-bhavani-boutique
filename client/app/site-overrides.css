@@ -695,8 +695,9 @@
 
   .site-header .header-main {
     height: 55px;
-    grid-template-columns: 40px minmax(0, 1fr) 54px;
-    padding-inline: 16px;
+    grid-template-columns: 48px minmax(0, 1fr) 48px;
+    padding-inline: 14px;
+    gap: 4px;
   }
 
   .site-header:not(.scrolled) .wordmark,
@@ -705,6 +706,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
+    min-width: 0;
     font-family: var(--serif);
     line-height: 1;
     text-align: center;
@@ -714,27 +716,27 @@
   .site-header:not(.scrolled) .wordmark span,
   .site-header.scrolled .wordmark span {
     font-family: var(--serif);
-    font-size: 18px;
-    font-weight: 400;
-    letter-spacing: 0.24em;
+    font-size: clamp(15px, 4.4vw, 18px);
+    font-weight: 500;
+    letter-spacing: 0.14em;
   }
 
   .site-header:not(.scrolled) .wordmark small {
     margin-top: 3px;
     color: #FFFFFF;
     font-family: var(--sans);
-    font-size: 9px;
+    font-size: 8px;
     font-weight: 600;
-    letter-spacing: 0.2em;
+    letter-spacing: 0.16em;
   }
 
   .site-header.scrolled .wordmark small {
     margin-top: 3px;
     color: var(--brand);
     font-family: var(--sans);
-    font-size: 9px;
+    font-size: 8px;
     font-weight: 500;
-    letter-spacing: 0.2em;
+    letter-spacing: 0.16em;
   }
 
   .site-header:not(.scrolled) .mobile-bag {
@@ -884,12 +886,12 @@
   .hero .hero-content {
     position: relative;
     inset: auto;
-    order: 0;
+    order: 1;
     flex: 0 0 auto;
     width: 100%;
     max-width: none;
     margin: 0;
-    padding: 80px 20px 20px;
+    padding: 24px 20px 28px;
     transform: none;
     background: #181213;
     text-align: center;
@@ -954,7 +956,7 @@
   .hero .hero-media {
     position: relative;
     inset: auto;
-    order: 1;
+    order: 0;
     flex: 0 0 auto;
     width: 100%;
     height: auto;
@@ -1052,11 +1054,7 @@
 
 }
 
-@media (max-width: 420px) {
-  .arrivals .product-grid {
-    grid-template-columns: 1fr;
-  }
-}
+/* Removed single-column collapse on <=420px so Signature Work stays 2-up side-by-side */
 
 @media (min-width: 1024px) {
   .hero {
@@ -1086,6 +1084,8 @@
 /* Editorial, craft, and category imagery overrides */
 .editorial {
   position: relative;
+  width: 100%;
+  max-width: 100%;
   height: auto;
   min-height: 440px;
   aspect-ratio: 21 / 9;
@@ -2906,5 +2906,335 @@ button {
 @media (max-width: 480px) {
   .sb-auth-card {
     padding: 28px 20px;
+  }
+}
+
+/* Comprehensive mobile & tablet overflow / cut-off prevention */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .hero {
+    aspect-ratio: auto;
+    min-height: 540px;
+    height: auto;
+  }
+
+  .hero .hero-content {
+    position: relative;
+    inset: auto;
+    transform: none;
+    width: 100%;
+    max-width: 620px;
+    padding: 150px var(--gutter) 72px;
+  }
+}
+
+@media (max-width: 767px) {
+  :root {
+    --gutter: 16px;
+  }
+
+  /* Inner pages header (.store-header) sizing so logo never clips */
+  .store-header {
+    grid-template-columns: 44px minmax(0, 1fr) 64px;
+    min-height: 60px;
+    padding: 8px 14px;
+    gap: 6px;
+  }
+
+  .store-header .store-logo {
+    min-width: 0;
+  }
+
+  .store-header .store-logo span {
+    font-size: clamp(15px, 4.4vw, 18px);
+    letter-spacing: 0.14em;
+  }
+
+  .store-header .store-logo small {
+    font-size: 8px;
+    letter-spacing: 0.15em;
+  }
+
+  .store-header .store-header-actions a {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+  }
+
+  /* Homepage section headings & copy */
+  .section-heading {
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 10px 16px;
+  }
+
+  .section-heading h2 {
+    font-size: clamp(1.65rem, 7vw, 2.2rem);
+  }
+
+  .story-copy h2,
+  .pickup-service h2,
+  .newsletter h2 {
+    font-size: clamp(1.9rem, 8.2vw, 2.6rem);
+    overflow-wrap: break-word;
+  }
+
+  .editorial {
+    width: 100%;
+    max-width: 100%;
+    aspect-ratio: auto;
+    height: auto;
+    min-height: 360px;
+  }
+
+  .editorial > img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 78% center;
+  }
+
+  .editorial-content {
+    position: relative;
+    inset: auto;
+    z-index: 2;
+    width: 100%;
+    min-height: 360px;
+    padding: 40px 20px;
+  }
+
+  .editorial-content .button-light {
+    max-width: 100%;
+    white-space: normal;
+    text-align: center;
+    padding: 14px 24px;
+  }
+
+  .arrivals .product-grid {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 14px;
+    width: auto;
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .arrivals .product-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .arrivals .product-card {
+    flex: 0 0 clamp(210px, 62vw, 256px);
+    width: auto;
+    scroll-snap-align: start;
+    padding: 14px;
+  }
+
+  .arrivals .sb-home-card-photo {
+    aspect-ratio: 1 / 1;
+    margin-bottom: 12px;
+  }
+
+  .arrivals .sb-home-card-photo span {
+    font-size: 9.5px;
+    letter-spacing: 0.14em;
+  }
+
+  .arrivals .home-product-category {
+    margin: 0 0 6px 0;
+    font-size: 9.5px;
+    letter-spacing: 0.12em;
+  }
+
+  .arrivals .product-card h3 {
+    font-size: 19px;
+    line-height: 1.2;
+    margin-bottom: 4px;
+  }
+
+  .arrivals .product-card p {
+    font-size: 13px;
+  }
+
+  .arrivals .product-card .heart {
+    top: 20px;
+    right: 20px;
+    width: 34px;
+    height: 34px;
+    padding: 8px;
+  }
+
+  /* Press / specialty strip: wrap cleanly instead of clipping */
+  .press-row {
+    flex-wrap: wrap;
+    min-height: auto;
+    padding-block: 22px;
+    gap: 10px 20px;
+    overflow: visible;
+    font-size: 15px;
+  }
+
+  .press-row span:nth-child(n+4) {
+    display: inline;
+  }
+
+  /* Newsletter & footer: prevent horizontal cut-off */
+  .newsletter-inner {
+    width: 100%;
+    padding-inline: var(--gutter);
+  }
+
+  .footer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 16px;
+  }
+
+  .footer-grid a,
+  .footer-grid button {
+    overflow-wrap: anywhere;
+    line-height: 1.7;
+  }
+
+  /* Modals & drawers fit inside dynamic mobile viewport */
+  .modal-backdrop {
+    padding: 12px;
+  }
+
+  .modal {
+    width: 100%;
+    max-height: calc(100dvh - 24px);
+    padding: 44px 18px 24px;
+  }
+
+  .search-modal {
+    margin-top: 2vh;
+  }
+
+  .search-input {
+    font-size: 20px;
+  }
+
+  .bag-drawer-backdrop {
+    padding: 0;
+  }
+
+  .bag-drawer {
+    width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    padding: 48px 18px 24px;
+  }
+
+  /* Catalogue, search & product detail pages */
+  .catalog-search {
+    position: static;
+    margin: 0 0 14px;
+    padding: 0;
+  }
+
+  .catalog-search-form {
+    display: flex;
+    align-items: stretch;
+  }
+
+  .catalog-search-form input {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .catalog-search-form button {
+    flex: 0 0 auto;
+  }
+
+  .listing-heading {
+    flex-wrap: wrap;
+    gap: 8px 14px;
+  }
+
+  .listing-heading h1 {
+    font-size: clamp(1.8rem, 7.5vw, 2.35rem);
+    overflow-wrap: break-word;
+  }
+
+  .store-page {
+    padding-bottom: 84px;
+  }
+
+  .detail-panel h1 {
+    font-size: clamp(1.9rem, 8vw, 2.6rem);
+    overflow-wrap: break-word;
+  }
+
+  .design-overview dl div {
+    grid-template-columns: 82px minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .cart-layout {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .cart-summary {
+    position: static;
+  }
+
+  .cookie-notice {
+    flex-wrap: wrap;
+    justify-content: center;
+    text-align: center;
+    gap: 8px 14px;
+    padding: 12px 16px;
+  }
+
+  .cookie-notice p {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 640px) {
+  .sb-admin-topbar {
+    flex-wrap: wrap;
+    height: auto;
+    padding: 10px 14px;
+    gap: 10px;
+  }
+
+  .sb-admin-search {
+    order: 3;
+    flex: 1 0 100%;
+    max-width: none;
+  }
+
+  .sb-admin-top-actions {
+    margin-left: auto;
+  }
+
+  .sb-admin-top-actions .sb-admin-ghost-btn {
+    display: none;
+  }
+
+  .sb-admin-primary-btn {
+    padding: 8px 12px;
+    font-size: 10px;
+  }
+
+  .sb-admin-panel {
+    padding: 16px;
+  }
+
+  .sb-admin-stats {
+    gap: 10px;
+  }
+
+  .sb-admin-stat {
+    padding: 14px;
+  }
+
+  .sb-admin-stat strong {
+    font-size: 28px;
   }
 }
