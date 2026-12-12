@@ -5644,6 +5644,29 @@ button {
   padding: 0;
 }
 
+.adm-dashboard-grid {
+  gap: 36px;
+  align-items: start;
+}
+
+.adm-dashboard-grid > .adm-card:nth-child(2) {
+  border-left: 1px solid #EAE2D8;
+  padding-left: 36px;
+}
+
+@media (max-width: 960px) {
+  .adm-dashboard-grid {
+    gap: 32px;
+  }
+
+  .adm-dashboard-grid > .adm-card:nth-child(2) {
+    border-left: 0;
+    padding-left: 0;
+    padding-top: 24px;
+    border-top: 1px solid #EAE2D8;
+  }
+}
+
 .adm-card-head {
   padding-bottom: 12px;
   border-bottom: 1px solid #EAE2D8;
